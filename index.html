@@ -532,8 +532,7 @@ footer{
 </div>
 <script>
 const PACK_NAME = "MouseMoon";
-const TELEGRAM_BOT_TOKEN = "5135750316:AAG11INEjCFt2a7dxC273XZXLYMqZ4zhoNo";
-const TELEGRAM_CHAT_ID = "-5419642204";
+const WORKER_URL = "https://mousemoon-feedback.quiet-gameplay-yt.workers.dev/";
 const SITE_URL = "https://unimice.ru";
 const DISCORD_URL = "https://discord.gg/gGusz5enP";
 const CRYSTALS = [
@@ -6279,16 +6278,16 @@ Discord: ${dcNick}`;
 
   let telegramOk = false;
   try{
-    const resp = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    const resp = await fetch(WORKER_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text })
+      body: JSON.stringify({ text })
     });
     const data = await resp.json();
     telegramOk = !!data.ok;
-    if (!telegramOk) console.error("Telegram error:", data);
+    if (!telegramOk) console.error("Worker/Telegram error:", data);
   } catch(err){
-    console.error("Telegram request failed:", err);
+    console.error("Worker request failed:", err);
   }
 
   try{
