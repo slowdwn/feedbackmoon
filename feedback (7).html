@@ -1,0 +1,6318 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Гримуар обратной связи - MouseMoon</title>
+<link rel="icon" type="image/png" href="favicon.png" id="faviconLink">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root{
+  --void: #0a0714;
+  --void-2: #120c22;
+  --panel: #17112b;
+  --panel-2: #1f1738;
+  --line: #382a56;
+  --line-soft: rgba(139,111,224,0.25);
+  --ink: #ece4d3;
+  --ink-dim: #a99a8c;
+  --gold: #c9a15a;
+  --gold-bright: #edcb84;
+  --arcane: #8b6fe0;
+  --arcane-glow: #a78bfa;
+  --rune-red: #b5473d;
+  --mana: #5fae8d;
+  --shadow: 0 20px 60px rgba(0,0,0,0.55);
+}
+
+*{ box-sizing: border-box; }
+
+html, body{
+  margin:0; padding:0;
+  background: var(--void);
+  color: var(--ink);
+  font-family: 'Manrope', 'Segoe UI', sans-serif;
+  min-height: 100vh;
+}
+
+body{
+  background:
+    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(139,111,224,0.16), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 90% 10%, rgba(201,161,90,0.09), transparent 55%),
+    radial-gradient(ellipse 1000px 700px at 50% 120%, rgba(95,174,141,0.08), transparent 60%),
+    var(--void);
+  background-attachment: fixed;
+}
+.stars{
+  position: fixed; inset:0; pointer-events:none; z-index:0; opacity:0.5;
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+    radial-gradient(1px 1px at 140px 80px, #fff, transparent),
+    radial-gradient(1px 1px at 260px 140px, #fff, transparent),
+    radial-gradient(1px 1px at 340px 40px, #fff, transparent),
+    radial-gradient(1px 1px at 400px 200px, #fff, transparent),
+    radial-gradient(1px 1px at 60px 220px, #fff, transparent),
+    radial-gradient(1px 1px at 500px 100px, #fff, transparent);
+  background-repeat: repeat;
+  background-size: 560px 320px;
+}
+.topbar{
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 50;
+  display:flex;
+  justify-content: space-between;
+  align-items:center;
+  padding: 16px 20px;
+  pointer-events: none;
+}
+.topbar-btn{
+  pointer-events: all;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  text-decoration:none;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  background: rgba(23,17,43,0.65);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  transition: border-color 0.2s ease, transform 0.15s ease, color 0.2s ease, background 0.2s ease;
+}
+.topbar-btn svg{ flex-shrink:0; opacity:0.85; }
+.topbar-btn.home:hover{ border-color: var(--gold); color: var(--gold-bright); transform: translateY(-1px); }
+.topbar-btn.discord:hover{ border-color: var(--arcane); color: var(--arcane-glow); transform: translateY(-1px); }
+@media (max-width: 560px){
+  .topbar{ padding: 12px 12px; }
+  .topbar-btn{ padding: 8px 12px; font-size: 12px; }
+  .topbar-btn span.full-label{ display:none; }
+}
+.crystal-field{
+  position: fixed; inset:0;
+  z-index:0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.crystal{
+  position: absolute;
+  pointer-events: all;
+  cursor: default;
+  will-change: transform;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.crystal-drift{
+  width: 100%; height: 100%;
+  filter: drop-shadow(0 0 14px rgba(139,111,224,0.35));
+  animation: crystalDrift ease-in-out infinite;
+}
+.crystal-drift img{
+  display:block;
+  width: 100%; height:100%;
+  object-fit: contain;
+  user-select:none;
+  -webkit-user-drag:none;
+  pointer-events:none;
+}
+.crystal-drift.fallback{
+  background: linear-gradient(155deg, rgba(139,111,224,0.55), rgba(201,161,90,0.35));
+  clip-path: polygon(50% 0%, 90% 30%, 75% 100%, 25% 100%, 10% 30%);
+  opacity: 0.6;
+}
+@keyframes crystalDrift{
+  0%{ transform: translateY(0) rotate(0deg); }
+  50%{ transform: translateY(-18px) rotate(4deg); }
+  100%{ transform: translateY(0) rotate(0deg); }
+}
+.page{ position: relative; z-index:1; max-width: 760px; margin: 0 auto; padding: 90px 20px 100px; }
+.hero{
+  padding: 64px 0 40px;
+  text-align: center;
+  animation: heroIn 0.9s ease both;
+}
+@keyframes heroIn{
+  from{ opacity:0; transform: translateY(14px); }
+  to{ opacity:1; transform: translateY(0); }
+}
+.sigil{
+  width: 64px; height: 64px; margin: 0 auto 22px;
+  opacity: 0.9;
+}
+.eyebrow{
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: var(--arcane-glow);
+  margin: 0 0 14px;
+}
+.hero h1{
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(30px, 5vw, 46px);
+  font-weight: 800;
+  margin: 0 0 14px;
+  color: var(--gold-bright);
+  text-shadow: 0 0 30px rgba(201,161,90,0.25);
+  letter-spacing: -0.01em;
+}
+.hero p{
+  color: var(--ink-dim);
+  font-size: 19px;
+  max-width: 480px;
+  margin: 0 auto;
+  line-height: 1.5;
+}
+.hero .pack-name{ color: var(--gold); font-style: italic; }
+.divider{
+  display:flex; align-items:center; gap:14px;
+  margin: 32px auto 0; max-width: 340px;
+  color: var(--line);
+}
+.divider::before, .divider::after{
+  content:''; flex:1; height:1px;
+  background: linear-gradient(90deg, transparent, var(--line-soft), transparent);
+}
+.divider svg{ flex-shrink:0; }
+.tome{
+  background: linear-gradient(180deg, var(--panel), var(--panel-2));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 40px;
+  position: relative;
+  margin-top: 36px;
+}
+.tome::before{
+  content:'';
+  position:absolute; inset: 10px;
+  border: 1px solid rgba(201,161,90,0.14);
+  border-radius: 12px;
+  pointer-events:none;
+}
+
+@media (max-width: 600px){
+  .tome{ padding: 26px 20px; }
+}
+.field-group{ margin-bottom: 30px; }
+.field-label{
+  font-family: 'Manrope', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  display:block;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+.field-label .req{ color: var(--rune-red); margin-left: 4px; }
+.field-hint{
+  font-size: 15px;
+  color: var(--ink-dim);
+  margin: -6px 0 12px;
+  font-style: italic;
+}
+.type-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.type-card{
+  cursor:pointer;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,0.02);
+  border-radius: 10px;
+  padding: 14px 12px;
+  text-align:center;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+  user-select:none;
+}
+.type-card:hover{ border-color: var(--line-soft); transform: translateY(-1px); }
+.type-card .icon{ font-size: 22px; display:block; margin-bottom: 6px; }
+.type-card .icon img{ width: 26px; height: 26px; object-fit: contain; }
+.type-card .label{ font-size: 15px; color: var(--ink); }
+.type-card.active{
+  border-color: var(--arcane);
+  background: rgba(139,111,224,0.12);
+  box-shadow: 0 0 0 1px var(--arcane) inset, 0 0 22px rgba(139,111,224,0.18);
+}
+.type-card.active .label{ color: var(--arcane-glow); }
+.type-card input{ display:none; }
+.rune-input, .rune-select, .rune-textarea{
+  width: 100%;
+  background: rgba(0,0,0,0.25);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font-family: 'Manrope', sans-serif;
+  font-size: 16px;
+  padding: 13px 15px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.rune-select{ font-family: 'JetBrains Mono', monospace; font-size: 14px; cursor:pointer; }
+.rune-select optgroup{ font-family: 'Cinzel', serif; color: var(--gold); background: var(--panel-2); font-style: normal; }
+.rune-select option{ color: var(--ink); background: var(--panel-2); }
+.rune-textarea{ resize: vertical; min-height: 130px; line-height: 1.5; }
+.rune-input:focus, .rune-select:focus, .rune-textarea:focus{
+  outline: none;
+  border-color: var(--arcane);
+  box-shadow: 0 0 0 3px rgba(139,111,224,0.18), 0 0 20px rgba(139,111,224,0.15);
+}
+.csel{ position: relative; }
+.csel-trigger{
+  width: 100%;
+  display:flex; align-items:center; gap:10px;
+  background: rgba(0,0,0,0.25);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  padding: 12px 14px;
+  cursor: pointer;
+  text-align:left;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.csel-trigger:hover{ border-color: var(--line-soft); }
+.csel-trigger:focus-visible, .csel.open .csel-trigger{
+  outline:none;
+  border-color: var(--arcane);
+  box-shadow: 0 0 0 3px rgba(139,111,224,0.18);
+}
+.csel.disabled .csel-trigger{ opacity:0.5; cursor:not-allowed; }
+.csel-icon{
+  flex-shrink:0; width:20px; height:20px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:15px; line-height:1;
+}
+.csel-icon img{ width:100%; height:100%; object-fit:contain; }
+.csel-text{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.csel-chevron{ flex-shrink:0; color: var(--ink-dim); transition: transform 0.2s ease; }
+.csel.open .csel-chevron{ transform: rotate(180deg); }
+.csel-panel{
+  display:none;
+  position:absolute; left:0; right:0; top:calc(100% + 6px);
+  z-index: 30;
+  max-height: 280px; overflow-y:auto;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  padding: 6px;
+}
+.csel.open .csel-panel{ display:block; }
+.csel-group-label{
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color: var(--gold);
+  padding: 8px 10px 4px;
+}
+.csel-item{
+  display:flex; align-items:center; gap:10px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  cursor:pointer;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+.csel-item:hover{ background: rgba(139,111,224,0.14); color: var(--arcane-glow); }
+.csel-item.selected{ background: rgba(139,111,224,0.18); color: var(--arcane-glow); }
+.csel-empty{ padding:10px; color: var(--ink-dim); font-size:13.5px; font-style:italic; }
+.row-2{ display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 560px){ .row-2{ grid-template-columns: 1fr; } }
+
+.quest-picker{
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 0.4s ease, opacity 0.3s ease, margin 0.4s ease;
+  margin-top: 0;
+}
+.quest-picker.open{
+  max-height: 600px;
+  opacity: 1;
+  margin-top: 22px;
+  overflow: visible;
+}
+.quest-picker-inner{
+  border-left: 2px solid var(--arcane);
+  padding-left: 18px;
+}
+.quest-count{
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-dim);
+  margin-top: 6px;
+}
+.char-count{
+  text-align:right; font-family:'JetBrains Mono', monospace;
+  font-size: 12px; color: var(--ink-dim); margin-top: 6px;
+}
+.seal-btn{
+  width: 100%;
+  padding: 17px;
+  border-radius: 10px;
+  border: 1px solid var(--gold);
+  background: linear-gradient(180deg, rgba(201,161,90,0.16), rgba(201,161,90,0.06));
+  color: var(--gold-bright);
+  font-family: 'Manrope', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display:flex; align-items:center; justify-content:center; gap: 10px;
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+  position: relative;
+  overflow: hidden;
+}
+.seal-btn:hover{ background: linear-gradient(180deg, rgba(201,161,90,0.26), rgba(201,161,90,0.1)); box-shadow: 0 0 30px rgba(201,161,90,0.2); }
+.seal-btn:active{ transform: scale(0.99); }
+.seal-btn:disabled{ opacity: 0.6; cursor: default; }
+.seal-btn svg{ transition: transform 0.3s ease; }
+.seal-btn.sealing svg{ animation: spin 0.9s linear infinite; }
+@keyframes spin{ to{ transform: rotate(360deg); } }
+.error-msg{
+  color: var(--rune-red);
+  font-size: 14px;
+  margin-top: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  display:none;
+}
+.error-msg.show{ display:block; }
+.rune-input.invalid, .rune-select.invalid, .rune-textarea.invalid{ border-color: var(--rune-red); }
+.success-screen{
+  display:none;
+  text-align:center;
+  padding: 60px 20px;
+  animation: heroIn 0.6s ease both;
+}
+.success-screen.show{ display:block; }
+.success-screen .sigil-success{ width: 70px; height:70px; margin: 0 auto 24px; color: var(--mana); }
+.success-screen h2{
+  font-family: 'Manrope', sans-serif;
+  font-weight: 800;
+  color: var(--gold-bright);
+  font-size: 26px; margin: 0 0 12px;
+}
+.success-screen p{ color: var(--ink-dim); font-size: 17px; }
+.success-screen button{
+  margin-top: 26px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.success-screen button:hover{ border-color: var(--arcane); color: var(--arcane-glow); }
+footer{
+  text-align: center;
+  margin-top: 40px;
+  color: var(--ink-dim);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="crystal-field" id="crystalField"></div>
+<div class="topbar">
+  <a class="topbar-btn home" id="homeBtn" href="#" target="_self">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg>
+    <span class="full-label">Вернуться на сайт</span>
+  </a>
+  <a class="topbar-btn discord" id="discordBtn" href="#" target="_blank" rel="noopener">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.369a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.6 12.6 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.099.246.197.373.291a.077.077 0 0 1-.006.128c-.598.35-1.22.647-1.873.892a.076.076 0 0 0-.04.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.055c.5-5.177-.838-9.673-3.549-13.662a.06.06 0 0 0-.031-.028zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.418 2.157-2.418 1.211 0 2.176 1.094 2.157 2.418 0 1.334-.955 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.418 2.157-2.418 1.211 0 2.176 1.094 2.157 2.418 0 1.334-.946 2.419-2.157 2.419z"/></svg>
+    <span class="full-label">Наш Discord канал</span>
+  </a>
+</div>
+<div class="page">
+  <div class="hero">
+    <svg class="sigil" viewBox="0 0 64 64" fill="none">
+      <circle cx="32" cy="32" r="29" stroke="#c9a15a" stroke-width="1.2" opacity="0.5"/>
+      <circle cx="32" cy="32" r="21" stroke="#8b6fe0" stroke-width="1" opacity="0.6"/>
+      <path d="M32 8 L38 26 L57 26 L42 37 L48 55 L32 44 L16 55 L22 37 L7 26 L26 26 Z"
+            stroke="#edcb84" stroke-width="1.1" fill="none" opacity="0.85"/>
+    </svg>
+    <p class="eyebrow">архив жалоб · пожеланий · знамений о багах</p>
+    <h1>Гримуар обратной связи</h1>
+    <p>Здесь фиксируются все вести странников сборки <span class="pack-name" id="packNameDisplay">MouseMoon</span>.
+    Опиши, с чем столкнулся и запись отправится прямиком старейшинам.</p>
+    <div class="divider">
+      <svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 1 L12 8 L19 10 L12 12 L10 19 L8 12 L1 10 L8 8 Z" fill="#8b6fe0" opacity="0.7"/></svg>
+    </div>
+  </div>
+  <form class="tome" id="feedbackForm" novalidate>
+    <div class="success-screen" id="successScreen">
+      <svg class="sigil-success" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="28" stroke="#5fae8d" stroke-width="1.4"/>
+        <path d="M20 33 L28 41 L46 21" stroke="#5fae8d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <h2>Свиток запечатан и отправлен</h2>
+      <p>Спасибо за весть - старейшины уже читают её.</p>
+      <button type="button" id="sendAnotherBtn">Отправить ещё одну весть</button>
+    </div>
+    <div id="formBody">
+      <div class="field-group">
+        <label class="field-label">Тип обращения <span class="req">*</span></label>
+        <div class="type-grid" id="typeGrid"></div>
+        <div class="error-msg" id="err-type">Выбери тип обращения.</div>
+      </div>
+      <div class="quest-picker" id="questPicker">
+        <div class="quest-picker-inner">
+          <div class="field-group" style="margin-bottom:16px;">
+            <label class="field-label">Глава квестов <span class="req">*</span></label>
+            <div class="csel" id="chapterCSel">
+              <button type="button" class="csel-trigger" id="chapterTrigger">
+                <span class="csel-icon" id="chapterTriggerIcon"></span>
+                <span class="csel-text" id="chapterTriggerText">- выбери главу -</span>
+                <svg class="csel-chevron" width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="csel-panel" id="chapterPanel"></div>
+            </div>
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label">Квест <span class="req">*</span></label>
+            <div class="csel disabled" id="questCSel">
+              <button type="button" class="csel-trigger" id="questTrigger" disabled>
+                <span class="csel-icon" id="questTriggerIcon"></span>
+                <span class="csel-text" id="questTriggerText">- сначала выбери главу -</span>
+                <svg class="csel-chevron" width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="csel-panel" id="questPanel"></div>
+            </div>
+            <div class="quest-count" id="questCount"></div>
+          </div>
+          <div class="error-msg" id="err-quest">Укажи главу и квест, к которым относится сообщение.</div>
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="row-2">
+          <div>
+            <label class="field-label">Ник в Minecraft <span class="req">*</span></label>
+            <input class="rune-input" id="mcNick" type="text" placeholder="fatmouse" maxlength="40">
+            <div class="error-msg" id="err-mcNick">Укажи свой игровой ник.</div>
+          </div>
+          <div>
+            <label class="field-label">Ник в Discord <span class="req">*</span></label>
+            <input class="rune-input" id="dcNick" type="text" placeholder="fatmouse.ds" maxlength="40">
+            <div class="error-msg" id="err-dcNick">Укажи ник в Discord.</div>
+          </div>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Суть обращения <span class="req">*</span></label>
+        <div class="field-hint" id="messageHint">Опиши как можно подробнее: что произошло, как воспроизвести, что ожидал(а) увидеть.</div>
+        <textarea class="rune-textarea" id="message" maxlength="1200" placeholder="Пиши здесь..."></textarea>
+        <div class="char-count"><span id="charCount">0</span>/1200</div>
+        <div class="error-msg" id="err-message">Опиши суть обращения - хотя бы пару предложений.</div>
+      </div>
+
+      <button type="submit" class="seal-btn" id="submitBtn">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M10 1 L12 8 L19 10 L12 12 L10 19 L8 12 L1 10 L8 8 Z" fill="currentColor"/></svg>
+        <span id="submitBtnLabel">Запечатать и отправить</span>
+      </button>
+      <div class="error-msg" id="err-network" style="text-align:center; margin-top:14px;"></div>
+    </div>
+  </form>
+  <footer>Гримуар ведётся автоматически · Записи попадают в закрытый совет старейшин</footer>
+</div>
+<script>
+const PACK_NAME = "MouseMoon";
+const TELEGRAM_BOT_TOKEN = "5135750316:AAG11INEjCFt2a7dxC273XZXLYMqZ4zhoNo";
+const TELEGRAM_CHAT_ID = "-5419642204";
+const SITE_URL = "https://unimice.ru";
+const DISCORD_URL = "https://discord.gg/gGusz5enP";
+const CRYSTALS = [
+  { src: "https://i.imgur.com/708XSo5.png", top: "8%",  left: "4%",  size: 70, duration: "7s",  delay: "0s"   },
+  { src: "https://i.imgur.com/067OGJf.png", top: "22%", left: "88%", size: 54, duration: "9s",  delay: "0.6s" },
+  { src: "https://i.imgur.com/iS4KF7V.png", top: "62%", left: "6%",  size: 60, duration: "8s",  delay: "1.1s" },
+  { src: "https://i.imgur.com/BP9l78g.png", top: "78%", left: "90%", size: 46, duration: "6.5s",delay: "0.3s" },
+  { src: "https://i.imgur.com/QtkBNJ8.png", top: "42%", left: "94%", size: 38, duration: "10s", delay: "1.4s" },
+  { src: "https://i.imgur.com/9Ybqy7Q.png", top: "5%",  left: "48%", size: 34, duration: "7.5s",delay: "0.8s" }
+];
+const QUEST_CHAPTERS = [
+  {
+    "id": "2AA34869DF3DBF03",
+    "title": "Истоки",
+    "group": "Пробуждение",
+    "icon": "https://oyster.ignimgs.com/mediawiki/apis.ign.com/minecraft/d/df/Wood.png?width=328&format=jpg&auto=webp&quality=80",
+    "quests": [
+      {
+        "id": "11E3F8DFC588802E",
+        "title": "Хто я?"
+      },
+      {
+        "id": "60A20E3AE6C1D579",
+        "title": "Опыт не пропьешь"
+      },
+      {
+        "id": "4AB1177F25750ACE",
+        "title": "Древо умений"
+      },
+      {
+        "id": "334845E00F942664",
+        "title": "Посещение ада"
+      },
+      {
+        "id": "09F0B783554D0D3A",
+        "title": "Посещение Энда"
+      },
+      {
+        "id": "6F40E1352EE969E0",
+        "title": "Перчатка Бесконечности"
+      }
+    ]
+  },
+  {
+    "id": "1068ADBAB5BFEFFC",
+    "title": "Искусство кузнеца",
+    "group": "Пробуждение",
+    "icon": "https://static.wikia.nocookie.net/mccreator/images/1/19/Stone_Hammer.png/revision/latest/scale-to-width/360?cb=20240926154954",
+    "quests": [
+      {
+        "id": "1FE8DFCD8180704A",
+        "title": "Основы кузни"
+      },
+      {
+        "id": "54D00287F11523A4",
+        "title": "Рабочее место"
+      },
+      {
+        "id": "4B459AE6D859BEB3",
+        "title": "Каменное сердце"
+      },
+      {
+        "id": "171F8EF13ADD8456",
+        "title": "Первый шаг к совершенству"
+      },
+      {
+        "id": "79BBC907D1D63496",
+        "title": "Утиль и смысл"
+      },
+      {
+        "id": "37A24DE646D2845D",
+        "title": "Дух оружия"
+      },
+      {
+        "id": "0ADE1693C8E673FE",
+        "title": "Расширение горизонтов"
+      },
+      {
+        "id": "23055C80BBA18CE1",
+        "title": "Гнездо силы"
+      },
+      {
+        "id": "1FDC9A4492B17B8B",
+        "title": "Мастер на все руки"
+      },
+      {
+        "id": "3A0B37266D77E4C3",
+        "title": "Пояс верности"
+      },
+      {
+        "id": "460AAC1EFAD686C9",
+        "title": "Глубокая специализация"
+      },
+      {
+        "id": "0FCFF6FC784E4014",
+        "title": "Идеальный баланс"
+      },
+      {
+        "id": "2774BA50B6EBEEFF",
+        "title": "Манифест Кузнеца"
+      },
+      {
+        "id": "6DD68B42B4BEF630",
+        "title": "Кузнец легенд"
+      },
+      {
+        "id": "1AADB42D69BE1F16",
+        "title": "Храм знаний"
+      },
+      {
+        "id": "00B4A32D4F6E25AA",
+        "title": "Эхо глубин"
+      },
+      {
+        "id": "22BBB5CB06241210",
+        "title": "Истинная синергия"
+      },
+      {
+        "id": "65F0039076AF5708",
+        "title": "Шепот свитков"
+      },
+      {
+        "id": "7639BEE78B9801BA",
+        "title": "Молот Богов"
+      },
+      {
+        "id": "65756B3792C37F38",
+        "title": "Питание бездны"
+      },
+      {
+        "id": "70433E5C7227F5E2",
+        "title": "В пыли и камнях"
+      },
+      {
+        "id": "74F58F019D519606",
+        "title": "Оружейная древних"
+      },
+      {
+        "id": "7FA4EAAD8FDA621E",
+        "title": "Тихий укус"
+      },
+      {
+        "id": "57CECF7F751039F8",
+        "title": "Полет Сокола"
+      },
+      {
+        "id": "14A98F3B9863F77D",
+        "title": "Бесконечный запас"
+      },
+      {
+        "id": "29C59590DDAC8709",
+        "title": "Механическая ярость"
+      },
+      {
+        "id": "2FF6FCDBBD40AEDF",
+        "title": "Брюс Вилис"
+      },
+      {
+        "id": "6120253CA6B3D7EF",
+        "title": "Карбон в руках"
+      },
+      {
+        "id": "3C4C248514D38E9C",
+        "title": "Песнь Ветра"
+      },
+      {
+        "id": "53799DD26B2BF1A3",
+        "title": "Первое койло"
+      },
+      {
+        "id": "09F07AED1073724F",
+        "title": "Кузнечный пик"
+      },
+      {
+        "id": "30322426C1870E2D",
+        "title": "Забота о стали"
+      },
+      {
+        "id": "60409C4FD3D85865",
+        "title": "Укрепление койла"
+      }
+    ]
+  },
+  {
+    "id": "417543AF7F6F2808",
+    "title": "Хранилища и компаньоны",
+    "group": "Пробуждение",
+    "icon": "https://media.forgecdn.net/attachments/description/1069358/description_6500f3e1-be1d-4552-a913-b2122f74452f.png",
+    "quests": [
+      {
+        "id": "24F6E7A1DEF997DB",
+        "title": "Бизнес-портфель"
+      },
+      {
+        "id": "75F06D36FFEC53BB",
+        "title": "Чистый лист"
+      },
+      {
+        "id": "537C9E0B24A9527E",
+        "title": "Основы основ"
+      },
+      {
+        "id": "4FB26B60D54AD5D8",
+        "title": "Повышение тира"
+      },
+      {
+        "id": "0E597B628C3F835C",
+        "title": "Мастерские основы"
+      },
+      {
+        "id": "1ECC9A6A8188607E",
+        "title": "Умный сундук"
+      },
+      {
+        "id": "21030233C3C909A1",
+        "title": "Дизайнерское решение"
+      },
+      {
+        "id": "301FF345E378C28B",
+        "title": "Незеритовое безумие"
+      },
+      {
+        "id": "6D59C587EFD396D3",
+        "title": "Маленькие герои"
+      },
+      {
+        "id": "377FAAF6B9E2B6A3",
+        "title": "Груз на плечах"
+      },
+      {
+        "id": "24E4C5366BA50932",
+        "title": "Карманный друг"
+      },
+      {
+        "id": "74B2B1A31BE39E1B",
+        "title": "Доверяй, но проверяй"
+      },
+      {
+        "id": "0E195D5B9CA2BD10",
+        "title": "В поисках Жабо"
+      },
+      {
+        "id": "5E26DF0398C8D907",
+        "title": "Знакомство с Рибблерами"
+      },
+      {
+        "id": "1AE5FECB7F9252F3",
+        "title": "Болотный бартер"
+      },
+      {
+        "id": "208655BC7275A25F",
+        "title": "Болотная братва"
+      },
+      {
+        "id": "0525CB026DF43E47",
+        "title": "Жёлудь-мастер"
+      },
+      {
+        "id": "3517EED3B3B0D609",
+        "title": "Солнечный сборщик"
+      },
+      {
+        "id": "5B78B7C2C697B847",
+        "title": "Любитель сыра"
+      },
+      {
+        "id": "588D303821482653",
+        "title": "Огуречный убийца"
+      },
+      {
+        "id": "686BDC4D5EA8A3F8",
+        "title": "Коллекционер ромашек"
+      },
+      {
+        "id": "5E77AD6A2454FA88",
+        "title": "Коллекционер листьев"
+      },
+      {
+        "id": "2D2A5B23E6C98456",
+        "title": "Коллекционер кувшинок"
+      },
+      {
+        "id": "6733EF3BAF6FF55D",
+        "title": "Коллекционер мухоморов"
+      },
+      {
+        "id": "09147D7C68049704",
+        "title": "Король леса"
+      },
+      {
+        "id": "7DE00C8A0905BF47",
+        "title": "Болотный мастер"
+      },
+      {
+        "id": "6E5551BEC30D52A9",
+        "title": "Лесной мастер"
+      },
+      {
+        "id": "44C57CF1F934B602",
+        "title": "Драконяки"
+      },
+      {
+        "id": "0BB6FA18C260F4D2",
+        "title": "Джакузи для шершавых"
+      },
+      {
+        "id": "0556A288E1067920",
+        "title": "Жезл повелителя ящеров"
+      },
+      {
+        "id": "3CC98811433A35BE",
+        "title": "Волчий заклинатель"
+      },
+      {
+        "id": "31D96C3441EB74F0",
+        "title": "Рыбий надсекатель"
+      }
+    ]
+  },
+  {
+    "id": "5531DEC2C7340DE7",
+    "title": "Дыхание мира",
+    "group": "Первые искры",
+    "icon": "https://static.wikia.nocookie.net/ftb_gamepedia/images/4/4c/Modicon_Nature%27s_Aura.png/revision/latest/scale-to-width-down/260?cb=20181225124239",
+    "quests": [
+      {
+        "id": "7309E5637EB89B4E",
+        "title": "Блестящее волокно"
+      },
+      {
+        "id": "0D9841777F8B6C69",
+        "title": "Осенние листья"
+      },
+      {
+        "id": "12AA00B8808D3DAC",
+        "title": "Жёлтая порошковина"
+      },
+      {
+        "id": "197FE9BC0B15339B",
+        "title": "Дряхлый саженец"
+      },
+      {
+        "id": "1C82F9A361D3C848",
+        "title": "Шоколадный глаз"
+      },
+      {
+        "id": "304EA9CE372BF5C3",
+        "title": "Шмарчки в бутылях"
+      },
+      {
+        "id": "612698C00FC9FD13",
+        "title": "Чемодан Эндера"
+      },
+      {
+        "id": "661D191D570970D3",
+        "title": "Око указаний"
+      },
+      {
+        "id": "7CA1232C5679610B",
+        "title": "Знак радости"
+      },
+      {
+        "id": "7AB158F5B0ACA5C6",
+        "title": "Ограничитель жизни"
+      },
+      {
+        "id": "030D4F3ACA72A093",
+        "title": "Инфузионный слиток"
+      },
+      {
+        "id": "1D242C5C9B3C5262",
+        "title": "Потужные знаки"
+      },
+      {
+        "id": "28F3EC5E73BEF14E",
+        "title": "Оскверненный слиток"
+      },
+      {
+        "id": "0D80D331E18037CD",
+        "title": "Алтарь природы"
+      },
+      {
+        "id": "5E7DF2295D0A3739",
+        "title": "Катализаторы"
+      },
+      {
+        "id": "39C43781F5593370",
+        "title": "Знаки мега-потужности"
+      },
+      {
+        "id": "4DA44FBF339A56CC",
+        "title": "Чаша подношений"
+      },
+      {
+        "id": "2B475D7D3DC3D5D6",
+        "title": "Кэш ауры"
+      },
+      {
+        "id": "5C979D817A1709F1",
+        "title": "Мега-кэш ауры"
+      },
+      {
+        "id": "0559D943D8937362",
+        "title": "Небесный слиток"
+      },
+      {
+        "id": "65A3B7A3310ADBF4",
+        "title": "Глубинный слиток"
+      },
+      {
+        "id": "3FF7BA3A59AFF10A",
+        "title": "Посох Альцгеймера"
+      },
+      {
+        "id": "37FA921A033DA146",
+        "title": "Пункт нарождения"
+      },
+      {
+        "id": "5C22C1325345EAA1",
+        "title": "Посох Рокфеллера"
+      },
+      {
+        "id": "60E1517BADA96027",
+        "title": "Касание жизни"
+      },
+      {
+        "id": "2AC6F83D9246AAC6",
+        "title": "Ритуал леса"
+      },
+      {
+        "id": "0AE960DB94AD28D0",
+        "title": "Шаман Кинг"
+      },
+      {
+        "id": "448250F422FE25C1",
+        "title": "Лорнеты Эндера"
+      },
+      {
+        "id": "08CB162D6B2AA302",
+        "title": "Инфузионные камешки"
+      },
+      {
+        "id": "54F208F4AF6E512C",
+        "title": "Небесная кладовая"
+      },
+      {
+        "id": "0F700717426DD9DA",
+        "title": "Снаряжение странника душ"
+      },
+      {
+        "id": "46CBD9CB47682DA1",
+        "title": "Небесный охранник"
+      },
+      {
+        "id": "64676F5509A272E2",
+        "title": "Обмундирование странника душ"
+      },
+      {
+        "id": "46BF57767C27A698",
+        "title": "Жетон неразлучной братвы"
+      },
+      {
+        "id": "68DF1C2160372E9A",
+        "title": "Жетон какого-то Эйра"
+      }
+    ]
+  },
+  {
+    "id": "3733270240EAB0FC",
+    "title": "Первородная магия",
+    "group": "Первые искры",
+    "icon": "https://modded.wiki/images/a/a4/Iron%27s_Spells_%27n_Spellbooks_Scroll_Evocation.png",
+    "quests": [
+      {
+        "id": "5C3972371602B833",
+        "title": "Волшебные слитки"
+      },
+      {
+        "id": "513F581190A7E187",
+        "title": "Выбор заклинаний"
+      },
+      {
+        "id": "455F2DDF13682D53",
+        "title": "Первый свиток"
+      },
+      {
+        "id": "6A52D22D14338E82",
+        "title": "Книга из железа"
+      },
+      {
+        "id": "763E948DB9187F06",
+        "title": "Письменный стол"
+      },
+      {
+        "id": "3C4930366688A75A",
+        "title": "Повышение квалификации"
+      },
+      {
+        "id": "67C636F15F8EE014",
+        "title": "Анатомия маны"
+      },
+      {
+        "id": "2D017FE2966CA858",
+        "title": "От искры до пламени"
+      },
+      {
+        "id": "2ECEF469A8A5B3B0",
+        "title": "Волшебная наковальня"
+      },
+      {
+        "id": "716BD73E74F639F9",
+        "title": "Фундамент силы"
+      },
+      {
+        "id": "2AD055319501AFFF",
+        "title": "Чернильное дело"
+      },
+      {
+        "id": "0F92E75D38CE3074",
+        "title": "Кузня свитков"
+      },
+      {
+        "id": "0A015BEF25BD8B27",
+        "title": "Фенито-ля-Магия"
+      },
+      {
+        "id": "40A2F61D6A164A6E",
+        "title": "Очень котельные дела"
+      },
+      {
+        "id": "35F26B795EC2DCE5",
+        "title": "Дряхлая книга"
+      },
+      {
+        "id": "3A2893EBDB2AE6FE",
+        "title": "Чернее черного"
+      },
+      {
+        "id": "625E4D83658DB023",
+        "title": "Куча порошка"
+      },
+      {
+        "id": "7C6476DFC59707FC",
+        "title": "Магический шелк"
+      },
+      {
+        "id": "136CB9BF39BA3769",
+        "title": "Маг из секонд-хенда"
+      },
+      {
+        "id": "5D38ECD62E353DC0",
+        "title": "Кольцевой обладатель"
+      },
+      {
+        "id": "68CF4C990BE84AEC",
+        "title": "Сферы аркан"
+      },
+      {
+        "id": "7B72D5F448679D41",
+        "title": "Мифрил"
+      },
+      {
+        "id": "28CE145FF6DF7057",
+        "title": "Печати Древних"
+      },
+      {
+        "id": "6CF26DC3D11B9459",
+        "title": "(без названия)"
+      },
+      {
+        "id": "341E45C84F84C451",
+        "title": "(без названия)"
+      },
+      {
+        "id": "361BD0AAF94F8E5E",
+        "title": "(без названия)"
+      },
+      {
+        "id": "6B10A52CB2449EE9",
+        "title": "(без названия)"
+      },
+      {
+        "id": "6BF26D25C5006D77",
+        "title": "(без названия)"
+      },
+      {
+        "id": "7A47FF23837AB17B",
+        "title": "(без названия)"
+      },
+      {
+        "id": "2933F2163D68E8B7",
+        "title": "(без названия)"
+      },
+      {
+        "id": "1C04AF006BDFA23C",
+        "title": "(без названия)"
+      },
+      {
+        "id": "22D0B1457CAA60E1",
+        "title": "(без названия)"
+      },
+      {
+        "id": "7FA32D1D6F35D34D",
+        "title": "(без названия)"
+      },
+      {
+        "id": "5E0F546BACB92BED",
+        "title": "(без названия)"
+      },
+      {
+        "id": "5BC0D068EAD1E15C",
+        "title": "(без названия)"
+      },
+      {
+        "id": "1EC657D58F8472D0",
+        "title": "(без названия)"
+      },
+      {
+        "id": "7449212A9ED70E5A",
+        "title": "(без названия)"
+      },
+      {
+        "id": "3125B93BAFF83BE5",
+        "title": "(без названия)"
+      },
+      {
+        "id": "561C12728FFB7334",
+        "title": "(без названия)"
+      },
+      {
+        "id": "1964C407467F8B47",
+        "title": "(без названия)"
+      },
+      {
+        "id": "03221965016C0E22",
+        "title": "(без названия)"
+      },
+      {
+        "id": "612E63D5B07ABB41",
+        "title": "(без названия)"
+      },
+      {
+        "id": "285520D1FC44E9BF",
+        "title": "(без названия)"
+      },
+      {
+        "id": "66CE2AE23B344B80",
+        "title": "(без названия)"
+      },
+      {
+        "id": "6AC5D817400B9C2B",
+        "title": "(без названия)"
+      },
+      {
+        "id": "4405D955F9BDBC1C",
+        "title": "Рунный заклинатель"
+      },
+      {
+        "id": "42F3FF01E226B01E",
+        "title": "Жонглер"
+      },
+      {
+        "id": "2025DA67B2093426",
+        "title": "(без названия)"
+      },
+      {
+        "id": "6D77F07844F07B71",
+        "title": "(без названия)"
+      },
+      {
+        "id": "21049E6975D847FB",
+        "title": "(без названия)"
+      },
+      {
+        "id": "4B1FBDCC9B815341",
+        "title": "(без названия)"
+      },
+      {
+        "id": "342AA34279E714B8",
+        "title": "(без названия)"
+      },
+      {
+        "id": "71A2AD7B3EF67B92",
+        "title": "(без названия)"
+      },
+      {
+        "id": "7A8C587C00CDFDA4",
+        "title": "(без названия)"
+      },
+      {
+        "id": "1B88C0D87FD60CE4",
+        "title": "(без названия)"
+      },
+      {
+        "id": "1058AB61BABB0A7B",
+        "title": "(без названия)"
+      },
+      {
+        "id": "6B541A16D2D21644",
+        "title": "(без названия)"
+      },
+      {
+        "id": "4E46847DC5F17E11",
+        "title": "(без названия)"
+      },
+      {
+        "id": "733BDFB9C1EC5F75",
+        "title": "Модный приговор"
+      },
+      {
+        "id": "6ACD1A41A94EBAAC",
+        "title": "(без названия)"
+      },
+      {
+        "id": "3A330D3A6D7148FA",
+        "title": "Властелин колец"
+      },
+      {
+        "id": "6E7D84013A220FF8",
+        "title": "(без названия)"
+      },
+      {
+        "id": "501328BB29D5A23F",
+        "title": "(без названия)"
+      },
+      {
+        "id": "38979D7EF77C5FD3",
+        "title": "(без названия)"
+      },
+      {
+        "id": "3C97AB27DD1809C5",
+        "title": "(без названия)"
+      },
+      {
+        "id": "6526573CC9EBA612",
+        "title": "(без названия)"
+      },
+      {
+        "id": "1BC8F489C576D859",
+        "title": "(без названия)"
+      },
+      {
+        "id": "346EE3BF287C77D2",
+        "title": "(без названия)"
+      },
+      {
+        "id": "53D21EF876426294",
+        "title": "(без названия)"
+      },
+      {
+        "id": "6B4A47D3E34F9A53",
+        "title": "(без названия)"
+      },
+      {
+        "id": "279DA8F40E1EA3A1",
+        "title": "Талисман розовый"
+      },
+      {
+        "id": "06072845923D7461",
+        "title": "(без названия)"
+      },
+      {
+        "id": "6F6810461A6C3863",
+        "title": "Проблески былой власти"
+      },
+      {
+        "id": "2BF5C26C7F1D1AB5",
+        "title": "Некромоникон"
+      },
+      {
+        "id": "6567163E249994E4",
+        "title": "LeVeL-UP"
+      },
+      {
+        "id": "7C25D7B2CBCE4B24",
+        "title": "Убийство короля"
+      },
+      {
+        "id": "204588764EC6E73B",
+        "title": "Посох Короля"
+      },
+      {
+        "id": "7D687E471C3C8A62",
+        "title": "Сборник аудиоанекдотов"
+      },
+      {
+        "id": "6A9B58FDA916C73B",
+        "title": "Колыбельная для Короля"
+      },
+      {
+        "id": "7E9A84C1705D0A23",
+        "title": "Буквенное помазание"
+      },
+      {
+        "id": "7E30D22A1D123784",
+        "title": "Мастер льда и холода"
+      },
+      {
+        "id": "58C173F65B0BDCC4",
+        "title": "Трактат шершавого"
+      },
+      {
+        "id": "35FB2BD2641DBC25",
+        "title": "Вампирский Барон"
+      },
+      {
+        "id": "432440F352D8B7B5",
+        "title": "Министр драконьих дел"
+      },
+      {
+        "id": "3358A2CD9B7A2B99",
+        "title": "Разносчик чумы"
+      },
+      {
+        "id": "5C7D0C43D91E6F22",
+        "title": "Владелец хроники друидов"
+      },
+      {
+        "id": "71E6292D9FD28369",
+        "title": "Жрец-Профессионал"
+      },
+      {
+        "id": "4F0452A0FED8FDB8",
+        "title": "Замороженная сопля"
+      },
+      {
+        "id": "05E6D589D1CB2BFA",
+        "title": "Очень кровавые дела"
+      },
+      {
+        "id": "6B1938455C9A585A",
+        "title": "Бумага с кровью"
+      },
+      {
+        "id": "4A3A2A633CAA5A10",
+        "title": "Шкура рептилии"
+      },
+      {
+        "id": "07F88D10AE9D6878",
+        "title": "Ученик превзошел учителя"
+      },
+      {
+        "id": "75D65226B5158DC3",
+        "title": "Библейский Альманах"
+      },
+      {
+        "id": "38D99A4EDAAFCA21",
+        "title": "Мастер огня и пламени"
+      },
+      {
+        "id": "2CE91EB869A14325",
+        "title": "(без названия)"
+      },
+      {
+        "id": "593F2D8C50BA4E98",
+        "title": "(без названия)"
+      },
+      {
+        "id": "0780FD9C122AE14C",
+        "title": "(без названия)"
+      },
+      {
+        "id": "7887EE544186A94D",
+        "title": "(без названия)"
+      },
+      {
+        "id": "674A843403A9CA5D",
+        "title": "(без названия)"
+      },
+      {
+        "id": "27A7AD0760DDB975",
+        "title": "Еврейский модификатор"
+      },
+      {
+        "id": "3A2C950E2740A4F3",
+        "title": "Выбивательные модификаторы"
+      },
+      {
+        "id": "24BC5541F3D36C24",
+        "title": "Секретный модификатор"
+      },
+      {
+        "id": "2B119BCD1B8F6ACD",
+        "title": "Крафтительные модификаторы"
+      },
+      {
+        "id": "6E947AF0E58AA608",
+        "title": "Труднодоступные модификаторы"
+      },
+      {
+        "id": "18BEA4495D9EC6DA",
+        "title": "Мистический манускрипт"
+      },
+      {
+        "id": "0C3B8273F61C72EB",
+        "title": "Хроники Вселенной"
+      },
+      {
+        "id": "7479275FD8C4BB40",
+        "title": "Темный чернильник"
+      },
+      {
+        "id": "74CE8977ADE8B13F",
+        "title": "Снаряжение Короля Лича"
+      },
+      {
+        "id": "5211EF27C4053A27",
+        "title": "Электрический заклинатель"
+      },
+      {
+        "id": "39FCBD676BFD4CF9",
+        "title": "(без названия)"
+      },
+      {
+        "id": "6EAB049942768809",
+        "title": "(без названия)"
+      },
+      {
+        "id": "7403A474E64751BE",
+        "title": "Пириевый жезл"
+      },
+      {
+        "id": "6DB3837A2DB8EC51",
+        "title": "На поиски Пириума"
+      },
+      {
+        "id": "5D9AD3480639B201",
+        "title": "И зазвенят колокола"
+      },
+      {
+        "id": "54FB3AF732622F3A",
+        "title": "Прохладное прикосновение"
+      },
+      {
+        "id": "1C9B7DE93CD4BB7C",
+        "title": "Клинок Бореалиса"
+      },
+      {
+        "id": "4FDBC560CB7CAE49",
+        "title": "Сумеречная пика"
+      },
+      {
+        "id": "14BAF6227EB3DBE1",
+        "title": "Аметистовая рапира"
+      },
+      {
+        "id": "3FE6A9A611925CB6",
+        "title": "Крушитель заклинаний"
+      },
+      {
+        "id": "3D65968360139564",
+        "title": "Автоматический арбалет"
+      },
+      {
+        "id": "37E774D1ACDF17D9",
+        "title": "Ветхий фламберг"
+      },
+      {
+        "id": "1145B259A3187805",
+        "title": "Мага-борец"
+      },
+      {
+        "id": "6CF9BEEC3B428D45",
+        "title": "Кусочек чего-то большего"
+      },
+      {
+        "id": "52049560C6D47297",
+        "title": "Блуждающий компас"
+      },
+      {
+        "id": "226D8BB58AB031DA",
+        "title": "Коси моя коса, ой это уже было"
+      },
+      {
+        "id": "478267DF8264BC76",
+        "title": "Коси моя коса, пока роса"
+      }
+    ]
+  },
+  {
+    "id": "374A8A666F289949",
+    "title": "Дары Древних",
+    "group": "Первые искры",
+    "icon": "https://media.forgecdn.net/avatars/thumbnails/436/523/256/256/637678403024741273.png",
+    "quests": [
+      {
+        "id": "5CF6DA6F7BB7B9C5",
+        "title": "Реликварий"
+      },
+      {
+        "id": "32AC28A1B3337749",
+        "title": "Браслет"
+      },
+      {
+        "id": "258EF00C4C6EE2A3",
+        "title": "Башмаки, кроссовки, ботинки"
+      },
+      {
+        "id": "2C6AA26A2D0FBBC6",
+        "title": "Жевательные предметы"
+      },
+      {
+        "id": "4CEF238B61F1F706",
+        "title": "Кольца и перстни"
+      },
+      {
+        "id": "2A0538DC40A7CD86",
+        "title": "Амулеты и тотемы"
+      },
+      {
+        "id": "63E1A55FAD8006CB",
+        "title": "Мантии и накидки"
+      },
+      {
+        "id": "7D847A70C090B733",
+        "title": "Пояса и подтяжки"
+      },
+      {
+        "id": "7ABB3854B5417EC5",
+        "title": "Безделушки"
+      },
+      {
+        "id": "423EFE3E202580F9",
+        "title": "Ожерелья, кулоны, медальоны"
+      },
+      {
+        "id": "6E22E22B484E7144",
+        "title": "Перчатки и когти"
+      },
+      {
+        "id": "05C2CF4D37C3FD8A",
+        "title": "Боевой инструмент"
+      },
+      {
+        "id": "4F7E89661B789043",
+        "title": "Шляпы, шапки, кепки"
+      },
+      {
+        "id": "7AE32F9CA5F32433",
+        "title": "Позволяет перемещаться по жидкостям во время бега."
+      },
+      {
+        "id": "726997E2FC9BA095",
+        "title": "Увеличивает скорость передвижения по снегу."
+      },
+      {
+        "id": "1F3979065FD2E369",
+        "title": "Увеличивает скорость плавания."
+      },
+      {
+        "id": "5C8C23664041206F",
+        "title": "Позволяет медленно лазить по стенам, а так же дает сопротивление к отдаче."
+      },
+      {
+        "id": "16F74D1023C368A9",
+        "title": "Отпугивает криперов и фантомов."
+      },
+      {
+        "id": "2A09A9227EE7CE3A",
+        "title": "Увеличивает скорость бега."
+      },
+      {
+        "id": "475A8AAD937D647D",
+        "title": "Позволяет прыгать выше."
+      },
+      {
+        "id": "3949D89B319A50A5",
+        "title": "Превращает дёрн под ногами в блок земли."
+      },
+      {
+        "id": "0B7D788651300CD1",
+        "title": "Ботинки гравитации"
+      },
+      {
+        "id": "4FE30D43A4ED9732",
+        "title": "Позволяет ходить по воде."
+      },
+      {
+        "id": "76B4EA8B0A5DAE63",
+        "title": "Ускоряет скорость плаванья, а так же позволяет дышать под водой."
+      },
+      {
+        "id": "0E5E0BFD61521096",
+        "title": "Позволяют скользить на льду."
+      },
+      {
+        "id": "614B28806FAE8C76",
+        "title": "При падении возможно задействовать способность землетрясение, которое при приземлении наносит урон прапорциональный от высоты падения."
+      },
+      {
+        "id": "506080F202120791",
+        "title": "Позволяет передвигаться по лаве и магме."
+      },
+      {
+        "id": "01611D71BC8ACB21",
+        "title": "Повышает скорость передвижения, вы теперь скользите на любом блоке."
+      },
+      {
+        "id": "6E4F627A491B51E8",
+        "title": "Позволяет беспрепятственно передвигаться по кислоте."
+      },
+      {
+        "id": "1EFA59C106ADBE87",
+        "title": "Позволяет переключить полярность ботинка и тем самым парировать в пустоте постоянно меняя полярность туда-сюда."
+      },
+      {
+        "id": "218AF81336602B1B",
+        "title": "Хлопающий амулет"
+      },
+      {
+        "id": "5708E777A9C9A813",
+        "title": "Шепчущий амулет"
+      },
+      {
+        "id": "6B3843445F8B49E2",
+        "title": "Отравляет всех кто посмел вас ударить."
+      },
+      {
+        "id": "59703B39281B25A1",
+        "title": "Увеличивает вашу удачу при добычи ресурсов."
+      },
+      {
+        "id": "3B52E5A57F9E1262",
+        "title": "Поджигает тех кто посмел вас ударить."
+      },
+      {
+        "id": "08BAB77585F08F36",
+        "title": "Увеличивает скорость передвижения взависимости от количества враждебных мобов вокруг носителя."
+      },
+      {
+        "id": "4B7F191C45B432BC",
+        "title": "По-мимо того что бьет молнией атакующего вас врага, так он ещё и дает резист к урону от их самих."
+      },
+      {
+        "id": "319065E6B491DA5F",
+        "title": "Увеличивает длительность неуязвимости при получении урона."
+      },
+      {
+        "id": "51C88597442CE745",
+        "title": "Опаловое колье"
+      },
+      {
+        "id": "742C54E5EE5BA1F4",
+        "title": "Накапливает в себе урон, до тех пор пока это позволяет барьер, как только он достигает лимита - происходит взрыв вокруг."
+      },
+      {
+        "id": "0133F753A5F644A8",
+        "title": "Вы больше не тонете в воде, а так же бьете током тех - кого касаетесь."
+      },
+      {
+        "id": "73C30E2C2B1D2C5C",
+        "title": "Перенаправляет часть регенерируемого здоровья владельцу ожерелья."
+      },
+      {
+        "id": "5F7194DDDB301438",
+        "title": "Дарует шанс призыва фантомного атакующего клинка в бою."
+      },
+      {
+        "id": "7A7FA9D4FFD858D9",
+        "title": "Пока игрок стоит на морском дне, ожерелье постепенно восстанавливает его запас воздуха."
+      },
+      {
+        "id": "6CFFA153A58C492A",
+        "title": "Дает невидимость."
+      },
+      {
+        "id": "0A667C192108C606",
+        "title": "Увеличивает наносимый урон, но после каждого удара уходит на перезарядку."
+      },
+      {
+        "id": "65BAB1415C6385AB",
+        "title": "Увеличивает количество опыта после убийства моба."
+      },
+      {
+        "id": "3000AB2C4ACAA560",
+        "title": "Переплавляет любой добытый блок."
+      },
+      {
+        "id": "31B6F7CE75C37B9C",
+        "title": "Разумная ржавчина"
+      },
+      {
+        "id": "44B040D8D1A5E466",
+        "title": "Выпускает искры и поджигает врага при атаке."
+      },
+      {
+        "id": "1A50266DB9A63758",
+        "title": "Увеличивает отбрасывание."
+      },
+      {
+        "id": "7DB608F89052FADD",
+        "title": "Массивная перчатка"
+      },
+      {
+        "id": "36F6E82642B187F9",
+        "title": "Увеличивает скорость атаки с каждой последующей атакой владельца."
+      },
+      {
+        "id": "56DBD9B8A712C861",
+        "title": "Увеличивает скорость добычи блоков, по-сути дает эффективность."
+      },
+      {
+        "id": "732F6A702D96BC7D",
+        "title": "Делает эндерменов нейтральными по отношению к вам, так же по-мимо этого дает возможность поменяться местами с мобом по направлению взгляда."
+      },
+      {
+        "id": "77F48AE2C6C70F1A",
+        "title": "Дает эффект ярости владельцу, тем самым повышая его урон."
+      },
+      {
+        "id": "796461CF339B119D",
+        "title": "Позволяет лепить снежки, которые при попадании во врага наносят леденящий урон."
+      },
+      {
+        "id": "15B9FF2DFFF64631",
+        "title": "Гравитационная перчатка"
+      },
+      {
+        "id": "75E62545461568B3",
+        "title": "Дает игроку эффект вампиризма, исцеляет игрока при ударах."
+      },
+      {
+        "id": "19FE3D84C8C5DD2C",
+        "title": "Перенаправляет жар, предназначенный для вреда носителю, на самого атакующего."
+      },
+      {
+        "id": "1D01FB8B622FB1C3",
+        "title": "Усиливает сопротивление к негативным эффектам."
+      },
+      {
+        "id": "066BA32AE5FD2653",
+        "title": "Работает как обыкновенный магнит, но при этом очень слабенький."
+      },
+      {
+        "id": "5CC303AF25C33026",
+        "title": "Увеличивает максимальное здоровье владельца реликвии."
+      },
+      {
+        "id": "415EC791CBB52009",
+        "title": "Позволяет совершать дополнительные прыжки в воздухе."
+      },
+      {
+        "id": "16856E85DD790464",
+        "title": "Позволяет владельцу откатывать время при принятии необдуманных действий."
+      },
+      {
+        "id": "6F49B7C6170C960B",
+        "title": "При получении урона, от владельца отскакивает спора, что со временем взрывается и отравляет сущностей вокруг."
+      },
+      {
+        "id": "44F44579D0DFB51D",
+        "title": "Пустая катушка"
+      },
+      {
+        "id": "53C01EB1FCD9ADF6",
+        "title": "Аксолотлиевый крем"
+      },
+      {
+        "id": "30E996797BFD5449",
+        "title": "Полная катушка"
+      },
+      {
+        "id": "1A6E98C270F3AD15",
+        "title": "Термосейсмическое Сердце"
+      },
+      {
+        "id": "646D6F2B28D206F9",
+        "title": "Шар из внутренностей"
+      },
+      {
+        "id": "143B56464C0161C9",
+        "title": "Прихоти Судьбы"
+      },
+      {
+        "id": "1DD1FA4A26577D91",
+        "title": "Бионический глаз"
+      },
+      {
+        "id": "1FDFC3BCCB5CAF27",
+        "title": "Дыхательная трубка"
+      },
+      {
+        "id": "0D358BEB8D6DACA2",
+        "title": "Корона Легенды"
+      },
+      {
+        "id": "7B5A4CC851037153",
+        "title": "Малиновая маска"
+      },
+      {
+        "id": "7A03F101B056A668",
+        "title": "Латунная маска"
+      },
+      {
+        "id": "122D99FB10B61F27",
+        "title": "Подушка-пердушка"
+      },
+      {
+        "id": "66822EDB5544244B",
+        "title": "Очки ночного видения"
+      },
+      {
+        "id": "4867B7B9D0DDD507",
+        "title": "Пластиковый шлем для питья"
+      },
+      {
+        "id": "1E42B29F8A7CC061",
+        "title": "Необычный шлем для питья"
+      },
+      {
+        "id": "0E3A3D734A8A9AAE",
+        "title": "Ковбойская шляпа"
+      },
+      {
+        "id": "1A1FF0D7ED5EDEE8",
+        "title": "Шляпа рыболова"
+      },
+      {
+        "id": "1465CF6FFC53C422",
+        "title": "Шляпа крестьянина"
+      },
+      {
+        "id": "65E48B1C1FB8B832",
+        "title": "Шляпа лепрекона"
+      },
+      {
+        "id": "1837AE8697CBBA9D",
+        "title": "Увеличивает количество слотов для экипировки реликвий."
+      },
+      {
+        "id": "450A98BE608AA4AD",
+        "title": "Повышает урон вашему питомцу, к примеру хомяку или волку."
+      },
+      {
+        "id": "6E1A7431E176D434",
+        "title": "По-мимо того что добавляет дополнительные слоты под реликвии, он позволяет использывать \"тягун\" на трезубце, без дождя или же воды."
+      },
+      {
+        "id": "0DB79601251E15E6",
+        "title": "Позволяет парить в воздухе."
+      },
+      {
+        "id": "127734EBE2B11D28",
+        "title": "Органический сустав"
+      },
+      {
+        "id": "761CE8900429DAD2",
+        "title": "Кнопка"
+      },
+      {
+        "id": "58DBAD27416D988B",
+        "title": "Дестабилизированный шар"
+      },
+      {
+        "id": "45482590E7BEE1F5",
+        "title": "Чудо"
+      },
+      {
+        "id": "44DCA5B6E129E140",
+        "title": "При низком уровне освещения позволяет владельцу стать невидимым, так же повышает урон наносимый из невидимости."
+      },
+      {
+        "id": "6F2CC9E958CFA944",
+        "title": "Защитная накидка"
+      },
+      {
+        "id": "3E448E2ACCF22C35",
+        "title": "Если заправить их лавой, то при использывании элитр - вы получите эффект ускорения, прям как от фейерверка."
+      },
+      {
+        "id": "1EFF5F3F82097488",
+        "title": "Ампула с ядом"
+      },
+      {
+        "id": "341CF64B73AC2BA0",
+        "title": "Просто хранит в себе стрелы."
+      },
+      {
+        "id": "230D51D27BAB47C2",
+        "title": "Небесное Создание"
+      },
+      {
+        "id": "304A5B157CD5E2F2",
+        "title": "Червь настроения"
+      },
+      {
+        "id": "0154AFC2A9B49A1C",
+        "title": "Генерирует лиану до ближайшего к игроку блоку, который находится сверху."
+      },
+      {
+        "id": "314DC0F583203154",
+        "title": "Делает пиглинов нейтральными по отношению к владельцу реликвии."
+      },
+      {
+        "id": "1EE09968EDEEDDDC",
+        "title": "При поедании хоруса позволяет выбрать место в которое нужно телепортироваться."
+      },
+      {
+        "id": "63DE0F4F2D91848E",
+        "title": "Теневая глефа"
+      },
+      {
+        "id": "2C2C69FDBC44D3A5",
+        "title": "Рассекатель пространства"
+      },
+      {
+        "id": "2B7D96C22D8D75EB",
+        "title": "Нейтрализует урон при падении, так же в умелых руках может работать как щит."
+      },
+      {
+        "id": "2DCFF3D34A4F6B7A",
+        "title": "Позволяет переносить лошадь."
+      },
+      {
+        "id": "4E3491E5259D4EEB",
+        "title": "При использывании телепортирует владельца к точке спавна."
+      },
+      {
+        "id": "2CF8B590CDBA46A0",
+        "title": "Создает зону ограниченного полета, размер зоны зависит от количества огня и лавы рядом с ней."
+      },
+      {
+        "id": "341E40A2683902F6",
+        "title": "При использовании возвращает владельца на ранее пройденное расстояние."
+      },
+      {
+        "id": "25AEE05048603F82",
+        "title": "Сырой кусок мяса что может утолить ваш голод."
+      },
+      {
+        "id": "4B787F88EF73FA69",
+        "title": "Жареный кусок мяса, бесконечного мяса."
+      },
+      {
+        "id": "67EE03BB77E09089",
+        "title": "Восполняет голод носителя."
+      },
+      {
+        "id": "5387F66228B2D3CA",
+        "title": "Древнее яблоко"
+      },
+      {
+        "id": "7A95CFC0A88E5FC0",
+        "title": "Луковый браслет"
+      },
+      {
+        "id": "2D67D1AF6E428845",
+        "title": "Перчатка Бесконечности"
+      }
+    ]
+  },
+  {
+    "id": "0E5C18D851200127",
+    "title": "Проклятое наследие",
+    "group": "Первые искры",
+    "icon": "https://tiermaker.com/images/media/template_images/2024/18146610/enigmatic-legacy-addons-spellstones-tierlist-18146610/eyeofnebula.png",
+    "quests": [
+      {
+        "id": "2828A46880B9DDA5",
+        "title": "Исповедь лже-пророка"
+      },
+      {
+        "id": "329688BD8F2CBA6C",
+        "title": "На краю пропасти"
+      },
+      {
+        "id": "291425C3315AB258",
+        "title": "Крупные залежи Эфириума"
+      },
+      {
+        "id": "124408F8DA8C4054",
+        "title": "Перегар рептилии"
+      },
+      {
+        "id": "3A60CFD81F044CD0",
+        "title": "Пыльные дела"
+      },
+      {
+        "id": "0D6D27D113D7EA37",
+        "title": "Остатки демонического металла"
+      },
+      {
+        "id": "1033522816863F1A",
+        "title": "Звездный час"
+      },
+      {
+        "id": "7F3CF5FF886B1B88",
+        "title": "Горящий тур"
+      },
+      {
+        "id": "6F88D98182E4FA8C",
+        "title": "Фундаментальное Ядро"
+      },
+      {
+        "id": "3E61A147BAFC06DE",
+        "title": "Тессеракт"
+      },
+      {
+        "id": "0D20F64EA5F1FE3A",
+        "title": "Кольцо Семи Проклятий"
+      },
+      {
+        "id": "7838745BFAB54A6C",
+        "title": "Тот самый более могущественный осколок, в основном используется для крафта других более полезных вещей."
+      },
+      {
+        "id": "744F3E942332F70B",
+        "title": "Искажённое сердце"
+      },
+      {
+        "id": "22315895954D0898",
+        "title": "Чистое сердце"
+      },
+      {
+        "id": "7BF9D8740982A6E4",
+        "title": "Милосердное Кольцо Геи"
+      },
+      {
+        "id": "6BE7B0AF92E49010",
+        "title": "Нечестивая сущность"
+      },
+      {
+        "id": "1C447A4AA2E10D81",
+        "title": "Нечестивый слиток"
+      },
+      {
+        "id": "11502E5B5C539066",
+        "title": "Эфириумные доспехи"
+      },
+      {
+        "id": "650B3AA43206E549",
+        "title": "Эфириумные инструменты"
+      },
+      {
+        "id": "6AF215F4448508C5",
+        "title": "Погибель Края"
+      },
+      {
+        "id": "6EF6DC8394B3E895",
+        "title": "Дракониевый лук"
+      },
+      {
+        "id": "26AF50BE2BDD1984",
+        "title": "Крушитель Звёзд"
+      },
+      {
+        "id": "0B7B7B004E6B109C",
+        "title": "Астральное копьё"
+      },
+      {
+        "id": "661B41416AF39CE9",
+        "title": "Эфириумное снаряжение"
+      },
+      {
+        "id": "31CF27C765CDF1B2",
+        "title": "Эфириумное ядро"
+      },
+      {
+        "id": "79A64B9D883198F1",
+        "title": "При нажатии правой кнопки мыши кидает даггер, если попадет в мобa/игрока, то моментально проклянет его."
+      },
+      {
+        "id": "37C9691FD0686A70",
+        "title": "Голову с плеч!"
+      },
+      {
+        "id": "18C5F7DE21E38FA8",
+        "title": "Забытый ледяной кристалл"
+      },
+      {
+        "id": "015EB92EE80AC0BB",
+        "title": "Листья возрождения"
+      },
+      {
+        "id": "28CD1F59E1C0AB11",
+        "title": "Потерянный двигатель"
+      },
+      {
+        "id": "7ECB1ECE14FB071E",
+        "title": "Фонарь заблудших душ"
+      },
+      {
+        "id": "2CA80E5373D57EA8",
+        "title": "Воля Океана"
+      },
+      {
+        "id": "2F394A14B36A1FC0",
+        "title": "Жемчуг Бездны"
+      },
+      {
+        "id": "51CF1777AAA154FE",
+        "title": "Раскалённое ядро"
+      },
+      {
+        "id": "162C09332094E33E",
+        "title": "Сердце голема"
+      },
+      {
+        "id": "3F4AC21C1FF2BBF8",
+        "title": "Первозданная Эгида"
+      },
+      {
+        "id": "0435344D5A3CEB04",
+        "title": "Око Туманности"
+      },
+      {
+        "id": "54C98043747D1A2F",
+        "title": "Ангельское благословение"
+      },
+      {
+        "id": "745B6C6300BEC0DC",
+        "title": "Монументальные лопасти"
+      },
+      {
+        "id": "0F42DDAB37881402",
+        "title": "Аматор-экстремал"
+      },
+      {
+        "id": "458948F423EE4033",
+        "title": "Гиперкуб"
+      },
+      {
+        "id": "676050FBC5F51F49",
+        "title": "Кольцо Искупления"
+      },
+      {
+        "id": "15E9FD35DCDD086C",
+        "title": "Потусторонняя милость"
+      },
+      {
+        "id": "078267C0BC3DC51E",
+        "title": "Мучительное очищение"
+      },
+      {
+        "id": "05AE1EDDA9608760",
+        "title": "Остаток слов... то-есть души"
+      },
+      {
+        "id": "08C8DD44330B3DEC",
+        "title": "Обычное кольцо"
+      },
+      {
+        "id": "412B9CE36097C96F",
+        "title": "Резонирующее кристальное кольцо"
+      },
+      {
+        "id": "528214082820524D",
+        "title": "Кольцо магнетизма"
+      },
+      {
+        "id": "425005C831AFBAC0",
+        "title": "Усиленное кольцо магнетизма"
+      },
+      {
+        "id": "30EE47346CED399E",
+        "title": "Кольцо Края"
+      },
+      {
+        "id": "04C8514C2DD45949",
+        "title": "Изящный перстень"
+      },
+      {
+        "id": "4A1B6512FF1845C0",
+        "title": "Кольцо безграничного богатства"
+      },
+      {
+        "id": "24364789E1FBF94C",
+        "title": "Самоцвет Кузнеца"
+      },
+      {
+        "id": "40E1F3A4CF885DF0",
+        "title": "Амулет вознесения"
+      },
+      {
+        "id": "713FF0D81E958BD5",
+        "title": "Капля ихора"
+      },
+      {
+        "id": "55731AF47C4CB713",
+        "title": "Частицы элементаля"
+      },
+      {
+        "id": "07A1096A883D879C",
+        "title": "Межпространственное Око"
+      },
+      {
+        "id": "3D7679B5ED51FD8E",
+        "title": "Работает по принципу костной муки - ускоряет рост растений."
+      },
+      {
+        "id": "71826A8ED8BCC8C0",
+        "title": "Используйте вместе с фрагментом письма, чтобы при его помощи оформить красивое описание предмету."
+      },
+      {
+        "id": "72DE08FFF8BB0997",
+        "title": "Фрагмент писаря"
+      },
+      {
+        "id": "772B172AA6E9B68B",
+        "title": "Поглотитель Вселенной"
+      },
+      {
+        "id": "57D7A69AAD921728",
+        "title": "Осквернённый кем-то Грааль"
+      },
+      {
+        "id": "6C9AD75AB379FE50",
+        "title": "Проклятый плод"
+      },
+      {
+        "id": "4748380558B91522",
+        "title": "Тотем отчаяния"
+      },
+      {
+        "id": "46FB42E2AAB43EB8",
+        "title": "Сердце Творца"
+      },
+      {
+        "id": "37AC421D366BCC33",
+        "title": "Божественный плод"
+      },
+      {
+        "id": "31DA025343BFCB69",
+        "title": "Искупление грехов"
+      },
+      {
+        "id": "13F9B37AAE45DECA",
+        "title": "Торт бесконечности"
+      },
+      {
+        "id": "03315735442224F2",
+        "title": "Телекартофель"
+      },
+      {
+        "id": "77C83B2F4601BE42",
+        "title": "Ихориевый корень"
+      },
+      {
+        "id": "01CF1E37D60C3237",
+        "title": "Литр ихора"
+      },
+      {
+        "id": "7C6BB7533E2AAA27",
+        "title": "Глоток милосердия"
+      },
+      {
+        "id": "35578FAC887936EF",
+        "title": "Млечный путь"
+      },
+      {
+        "id": "619EBDAA2974C469",
+        "title": "Микстура восстановления"
+      },
+      {
+        "id": "64BF186D7C97E1CC",
+        "title": "Амулет тщеславия"
+      },
+      {
+        "id": "6830906B587AFCBD",
+        "title": "Темнейший свиток"
+      },
+      {
+        "id": "09515BA44ACDFD37",
+        "title": "Экстраполированная мега-губка"
+      },
+      {
+        "id": "6747FF0BB7411FE5",
+        "title": "Дремлющее око истины"
+      },
+      {
+        "id": "444D7E8C5C6BD56D",
+        "title": "Эмблема адского клинка"
+      },
+      {
+        "id": "1B6447CFCE3F1BA8",
+        "title": "Чарующая эмблема"
+      },
+      {
+        "id": "5BAF1BD43313EC47",
+        "title": "Эмблема окровавленной доблести"
+      },
+      {
+        "id": "705164BCB3556560",
+        "title": "Эмблема искателя приключений"
+      },
+      {
+        "id": "4A631331011CFC70",
+        "title": "Эмблема истребителя чудовищ"
+      },
+      {
+        "id": "6C66FE7E7FF5263E",
+        "title": "Мечта шахтёра"
+      },
+      {
+        "id": "2247926147537285",
+        "title": "Жемчуг Заклинателя"
+      },
+      {
+        "id": "5D2A1CE04C8B61C4",
+        "title": "Ихорное копьё"
+      },
+      {
+        "id": "28ABE92CB7D34599",
+        "title": "Пакт безграничной алчности"
+      },
+      {
+        "id": "0744675536BA6C4B",
+        "title": "Пустой свиток"
+      },
+      {
+        "id": "30A3A812B42535E6",
+        "title": "Океан памяти"
+      },
+      {
+        "id": "38F2F5747FDBB17E",
+        "title": "Фантомные боли больше не преследуют меня, это было лишь последствием сонливости."
+      },
+      {
+        "id": "664680B7238771C5",
+        "title": "Свиток тысячи проклятий"
+      },
+      {
+        "id": "204EAF764683CADD",
+        "title": "Свиток громовых объятий"
+      },
+      {
+        "id": "75E31EB7FF02B58D",
+        "title": "Проклятие насилия"
+      },
+      {
+        "id": "2EEFC144C4FD19C4",
+        "title": "Омут памяти"
+      },
+      {
+        "id": "4E0A26BF7A506791",
+        "title": "Эхо домашнего очага"
+      },
+      {
+        "id": "77B18E42F41B7C41",
+        "title": "Небесный дар"
+      },
+      {
+        "id": "5A65C9DFBA9F7F5E",
+        "title": "Благословление Творца"
+      },
+      {
+        "id": "2DF124C9C996A917",
+        "title": "Неразрушимая связь с цуциком."
+      },
+      {
+        "id": "7D743B2C30E62045",
+        "title": "Обучи темному искусству ближнего своего..."
+      },
+      {
+        "id": "5816AAA369CD17FD",
+        "title": "Иногда что-бы победить противника, нужно с ним подружиться."
+      },
+      {
+        "id": "650C81270775A005",
+        "title": "Мастерское обладание навыком приручения дает свои плоды"
+      },
+      {
+        "id": "27ED4FA6589EEFB3",
+        "title": "Разлом Магнуса"
+      },
+      {
+        "id": "54DE3536A32CC3C1",
+        "title": "Бесконечное Цукуеми"
+      },
+      {
+        "id": "401E00A35E8872F1",
+        "title": "Благословение небожителей"
+      },
+      {
+        "id": "023FFB4DDA856D3A",
+        "title": "Ложносудие небожителей"
+      },
+      {
+        "id": "42C8D30C306B0208",
+        "title": "Меч может сломаться, а книга никогда."
+      },
+      {
+        "id": "03ADC151C053A7A5",
+        "title": "Нет предела совершенству."
+      },
+      {
+        "id": "6B624637F8214F17",
+        "title": "Кто знает когда и где я смогу применить свои познания темного искусства."
+      },
+      {
+        "id": "104B043B5348F1E4",
+        "title": "Неразборчивые указания шепота"
+      },
+      {
+        "id": "20EE5EA852701493",
+        "title": "Искусство забытого отшельника наделяет силой сквозь вселенную."
+      },
+      {
+        "id": "081B332BC8D9A776",
+        "title": "Книжный Тоут"
+      },
+      {
+        "id": "3F4FBDFCA763B343",
+        "title": "Сердце Бездны"
+      },
+      {
+        "id": "6A672833B2078574",
+        "title": "Высокомерные крылья Хаоса"
+      },
+      {
+        "id": "40B07C11DA7AA582",
+        "title": "Ненасытная сковорода"
+      },
+      {
+        "id": "485A1C55C616D763",
+        "title": "Диптих неизбежного финала"
+      },
+      {
+        "id": "44B680F79BAE77B0",
+        "title": "Перстень немого присутствия"
+      }
+    ]
+  },
+  {
+    "id": "6F5767A7B04C6EA7",
+    "title": "Кровные узы",
+    "group": "Путь крови",
+    "icon": "https://ru.minecraft.wiki/images/%D0%90%D0%BB%D1%82%D0%B0%D1%80%D1%8C_%D0%BA%D1%80%D0%BE%D0%B2%D0%B8_%28Blood_Magic%29.png?1516d",
+    "quests": [
+      {
+        "id": "3B04D366EA1D76E5",
+        "title": "Знания окутаные кровью"
+      },
+      {
+        "id": "4BBA9FBC7BAA92BE",
+        "title": "Алтарь крови I"
+      },
+      {
+        "id": "691A73BA996E7D0C",
+        "title": "Алтарь крови II"
+      },
+      {
+        "id": "5535FE9B9EA246B7",
+        "title": "Алтарь крови III"
+      },
+      {
+        "id": "63769AB4CDC6391C",
+        "title": "Алтарь крови IV"
+      },
+      {
+        "id": "02C47B308454A646",
+        "title": "Алтарь крови V"
+      },
+      {
+        "id": "7EA234DBE3310A41",
+        "title": "Алтарь крови VI"
+      },
+      {
+        "id": "3E0A53AAD1FC8ECE",
+        "title": "Кодекс проклятого"
+      },
+      {
+        "id": "15A0724DC668105E",
+        "title": "Кинжал жертвоприношения"
+      },
+      {
+        "id": "7808AB811D78024E",
+        "title": "Кровавый шар"
+      },
+      {
+        "id": "491FE34EACE0A644",
+        "title": "Чистая плитка"
+      },
+      {
+        "id": "6C1F9144AD6C7C06",
+        "title": "Армированная плитка"
+      },
+      {
+        "id": "7E88711E0873E6DD",
+        "title": "Пропитанная плитка"
+      },
+      {
+        "id": "408733CE874C53B4",
+        "title": "Демоническая плитка"
+      },
+      {
+        "id": "46101B2705B93A89",
+        "title": "Древняя плитка"
+      },
+      {
+        "id": "2742D63B27D69ABE",
+        "title": "Улучшенный кровавый шар"
+      },
+      {
+        "id": "30522E22D356DCA9",
+        "title": "Кровавый шар мага"
+      },
+      {
+        "id": "13ECB49173415569",
+        "title": "Кровавый шар мастера"
+      },
+      {
+        "id": "2D9834B7604316D9",
+        "title": "Кровавый шар архимага"
+      },
+      {
+        "id": "2182738F2BED9AA8",
+        "title": "Дьявольский кровавый шар"
+      },
+      {
+        "id": "524E1FF2826EAAA7",
+        "title": "Алхимический стол"
+      },
+      {
+        "id": "001620885B788ACE",
+        "title": "Ловушка для души"
+      },
+      {
+        "id": "254E1E5D5E38EAD1",
+        "title": "Демоническая воля"
+      },
+      {
+        "id": "4E4B0A88F525BDDA",
+        "title": "Кузница адского пламени"
+      },
+      {
+        "id": "1B3371792C15B197",
+        "title": "Обломок камня Тартара"
+      },
+      {
+        "id": "03B62B7B95757BF0",
+        "title": "Малый камень Тартара"
+      },
+      {
+        "id": "23F4E56B5DA38981",
+        "title": "Обычный камень Тартара"
+      },
+      {
+        "id": "3577DF4DA9F40A57",
+        "title": "Великий камень Тартара"
+      },
+      {
+        "id": "6D949780256A830A",
+        "title": "Разумный меч"
+      },
+      {
+        "id": "46C7B50C144C7D51",
+        "title": "Начальные реагенты"
+      },
+      {
+        "id": "58DA502CE72FCD57",
+        "title": "Продвинутые реагенты"
+      },
+      {
+        "id": "55CA124CA510BDA0",
+        "title": "Улучшенные реагенты"
+      },
+      {
+        "id": "75945F0489AD9C5F",
+        "title": "Профессиональные реагенты"
+      },
+      {
+        "id": "508CE458A4A9BB6A",
+        "title": "Сигилы второго уровня"
+      },
+      {
+        "id": "6F83A488BDC08FB2",
+        "title": "Сигилы первого уровня"
+      },
+      {
+        "id": "3F9D58B48A1B1A95",
+        "title": "Сигилы третьего уровня"
+      },
+      {
+        "id": "18E786047E8C5E72",
+        "title": "Сигилы четвертого уровня"
+      },
+      {
+        "id": "6B3F76BCDF926024",
+        "title": "Связывающий реагент"
+      },
+      {
+        "id": "7C78718673197401",
+        "title": "Живая броня"
+      },
+      {
+        "id": "54F9D1561E341A9F",
+        "title": "Том улучшений"
+      },
+      {
+        "id": "2A1DB48638E3D578",
+        "title": "Тренировочный браслет живой брони"
+      },
+      {
+        "id": "47312D356F466892",
+        "title": "Магический пепел"
+      },
+      {
+        "id": "6A5061FA6282C173",
+        "title": "Искуссный зельевар"
+      },
+      {
+        "id": "59D6562DE3973BDC",
+        "title": "Стихийные мелки"
+      },
+      {
+        "id": "7DC1D619B9B93F01",
+        "title": "Сумеречный мелок"
+      },
+      {
+        "id": "79E4A007C527F71C",
+        "title": "Ритуальный прорицатель"
+      },
+      {
+        "id": "57BA2D80884008BB",
+        "title": "Железный ключ"
+      },
+      {
+        "id": "5AAE55D9C1AAE8B0",
+        "title": "Ключ шахтёра"
+      },
+      {
+        "id": "315E3EE3A3AA6717",
+        "title": "Демонические кристаллы"
+      },
+      {
+        "id": "23EADFC08E61B751",
+        "title": "Демонический кристаллизатор"
+      },
+      {
+        "id": "26CAD0E79ACD70B1",
+        "title": "Демонический котел"
+      },
+      {
+        "id": "27F80122FB93BB62",
+        "title": "Разновидности демонической воли"
+      },
+      {
+        "id": "3ABB6B2F6391A015",
+        "title": "Демонитовый слиток"
+      },
+      {
+        "id": "630134CDB291A268",
+        "title": "Касание Смерти"
+      },
+      {
+        "id": "019D4B0E7329011A",
+        "title": "Разумные инструменты"
+      },
+      {
+        "id": "490441BD1195184D",
+        "title": "ARC"
+      },
+      {
+        "id": "4582B247E9214DF9",
+        "title": "Кровавый осколок"
+      },
+      {
+        "id": "45A28EBF130A49C1",
+        "title": "Ягода Тау"
+      }
+    ]
+  },
+  {
+    "id": "37E8930D7FB50E4C",
+    "title": "Багровая Луна",
+    "group": "Путь крови",
+    "icon": "https://wiki.vampirism.dev/img/fang.png",
+    "quests": [
+      {
+        "id": "25CADCE16BB330B7",
+        "title": "Пути принятия решений"
+      },
+      {
+        "id": "7829B3FA6B0C0580",
+        "title": "Вампиры"
+      },
+      {
+        "id": "6D04A39755D257E6",
+        "title": "Охотники"
+      },
+      {
+        "id": "4B183B35FE71474B",
+        "title": "Эксперимент"
+      },
+      {
+        "id": "2FF18B2241E92367",
+        "title": "Приелась кровь по вкусу?"
+      },
+      {
+        "id": "6B6B92DF5DFA7735",
+        "title": "Надоело быть охотником?"
+      },
+      {
+        "id": "2B46786DC2198C26",
+        "title": "Заражение"
+      },
+      {
+        "id": "6A04B828FC47F417",
+        "title": "Не хочешь быть оборотнем?"
+      },
+      {
+        "id": "6793578DB621C9A0",
+        "title": "Оборотни"
+      },
+      {
+        "id": "3BA5D41EC5A4FFB0",
+        "title": "Перевоплощение"
+      },
+      {
+        "id": "40F2D192A314CDC7",
+        "title": "Каменный алтарь"
+      },
+      {
+        "id": "55E86101704D60FF",
+        "title": "Огненные чаши"
+      },
+      {
+        "id": "335C44990F83AE7C",
+        "title": "Навыки оборотня"
+      },
+      {
+        "id": "40A049C25FCD4EFD",
+        "title": "Альфа-оборотень"
+      },
+      {
+        "id": "4F5D1CCA0172C265",
+        "title": "Лунный амулет"
+      },
+      {
+        "id": "5FFBD7C329F7553F",
+        "title": "Улучшенный амулет"
+      },
+      {
+        "id": "39B20BD46EF53321",
+        "title": "Ультимативный амулет"
+      },
+      {
+        "id": "1BD3DB7C7FC3FA88",
+        "title": "Специальный амулет"
+      },
+      {
+        "id": "71A1694B0C4DFCB1",
+        "title": "Является акссесуаром для оборотня, предоставляет разные положительные эффекты."
+      },
+      {
+        "id": "1F7BCCCEA5F33B9C",
+        "title": "Является акссесуаром для оборотня, предоставляет разные положительные эффекты."
+      },
+      {
+        "id": "0D1A3F460612528B",
+        "title": "Является акссесуаром для оборотня, предоставляет разные положительные эффекты."
+      },
+      {
+        "id": "2945C78A8E01365A",
+        "title": "Вольчи ягоды"
+      },
+      {
+        "id": "1CEC6CFDB219B86A",
+        "title": "Пропитание"
+      },
+      {
+        "id": "5D62B3C0CE5C3B4B",
+        "title": "Хранилище для еды"
+      },
+      {
+        "id": "30EEA72D5BE3931F",
+        "title": "Алтарь вдохновения"
+      },
+      {
+        "id": "57469F9960A84A93",
+        "title": "Алтарь инфузии"
+      },
+      {
+        "id": "07F53EC77DF20F2F",
+        "title": "Принадлежности для алтаря"
+      },
+      {
+        "id": "4623E56F5C5E4BE9",
+        "title": "Вампирские умения"
+      },
+      {
+        "id": "3CBB49E0019FD1BC",
+        "title": "Является акссесуаром для вампиров."
+      },
+      {
+        "id": "01D5BA05B8F9E086",
+        "title": "Является акссесуаром для вампиров."
+      },
+      {
+        "id": "186AE51985E2F38F",
+        "title": "Является акссесуаром для вампиров."
+      },
+      {
+        "id": "2D9643A1AE962F3A",
+        "title": "Барон"
+      },
+      {
+        "id": "06DA93C39BCB4069",
+        "title": "Повелитель вампиров"
+      },
+      {
+        "id": "713CD8FF704B48B9",
+        "title": "Вампирский господин"
+      },
+      {
+        "id": "45E9E2E659C4E30A",
+        "title": "Владыка бледнолицых"
+      },
+      {
+        "id": "3C42629A1A1E3D6A",
+        "title": "Алукард"
+      },
+      {
+        "id": "7455DFA3287F4556",
+        "title": "Вампирская кровь"
+      },
+      {
+        "id": "0DF345C8E70C2B9F",
+        "title": "Кол"
+      },
+      {
+        "id": "69012BB77D066235",
+        "title": "Обучение охотничьим делам"
+      },
+      {
+        "id": "10C90B7DC711FFB9",
+        "title": "Оружейный стол"
+      },
+      {
+        "id": "6BDCAF35C6EA1CD8",
+        "title": "Оружейный стол охотника"
+      },
+      {
+        "id": "0BABCA6A0DBE8E00",
+        "title": "Котел"
+      },
+      {
+        "id": "12961B12BEB48FCE",
+        "title": "Стол зельеварения"
+      },
+      {
+        "id": "39A39BCC221FF56F",
+        "title": "Руководство охотника"
+      },
+      {
+        "id": "412B83B544B4F4BE",
+        "title": "Охотничьи навыки"
+      },
+      {
+        "id": "5C10E09B64021F91",
+        "title": "Товарищ Лейтенант"
+      },
+      {
+        "id": "062C2F554C801E50",
+        "title": "Солдаты"
+      },
+      {
+        "id": "1E0B96704C49FFC6",
+        "title": "Маленькое войско"
+      },
+      {
+        "id": "40A9A70DFB6A323B",
+        "title": "Вооружённые силы"
+      },
+      {
+        "id": "2AAB37F5CB2A863F",
+        "title": "Государственная армия"
+      },
+      {
+        "id": "2100509FDD118832",
+        "title": "Материнское ядро"
+      },
+      {
+        "id": "18D58DCBFD01980B",
+        "title": "Древний маяк"
+      },
+      {
+        "id": "6B8D2F50262D8996",
+        "title": "Фундаментальные ядра"
+      },
+      {
+        "id": "22BD1BD7ACA8EAF8",
+        "title": "Рассеиватель аконита"
+      },
+      {
+        "id": "25C38AE3D19FCADC",
+        "title": "Рассеиватель чеснока"
+      },
+      {
+        "id": "6661FC8E4F9892D0",
+        "title": "Рассеиватель тумана"
+      },
+      {
+        "id": "1B2470999D9F0DF6",
+        "title": "Распятие"
+      },
+      {
+        "id": "69DCA30093E8B913",
+        "title": "Священное распятие"
+      }
+    ]
+  },
+  {
+    "id": "26F6D5ACA8EB7AA1",
+    "title": "Храм Эволюции",
+    "group": "Путь крови",
+    "icon": "https://images.realismcraft.com/wiki/animal-skull-4fa89b63d14a3c9c-320.png",
+    "quests": [
+      {
+        "id": "5E200F2C75C79C6E",
+        "title": "Симуляция жизни"
+      },
+      {
+        "id": "0C1EB2DF7A859C13",
+        "title": "Чемоданчик палеонтолога"
+      },
+      {
+        "id": "155C016C21A32C0F",
+        "title": "Похититель плоти"
+      },
+      {
+        "id": "26AD3FFA756AB31C",
+        "title": "Первобытное ядро"
+      },
+      {
+        "id": "0E20211BFE439219",
+        "title": "Первородная колыбель"
+      },
+      {
+        "id": "66CE0319E38818DC",
+        "title": "Живая плоть"
+      },
+      {
+        "id": "71556058EFFF1B92",
+        "title": "Злобная живая плоть"
+      },
+      {
+        "id": "71BD3E36F81264CE",
+        "title": "Разлагатель веществ"
+      },
+      {
+        "id": "373265B1BABB42CA",
+        "title": "Био-материалы"
+      },
+      {
+        "id": "2D8547C2F9246095",
+        "title": "Био-кузница"
+      },
+      {
+        "id": "288F365092CD2F6E",
+        "title": "Сундук из плоти"
+      },
+      {
+        "id": "7642B5CF6EEB6C89",
+        "title": "Мешок из плоти"
+      },
+      {
+        "id": "2ED639EFABB25223",
+        "title": "Хищные когти"
+      },
+      {
+        "id": "3AB02963A7F71FD8",
+        "title": "Экзотическая смесь плоти"
+      },
+      {
+        "id": "10CC8B5750A8A58B",
+        "title": "Био-удобрение"
+      },
+      {
+        "id": "08DDB6D1D48EF9E7",
+        "title": "Органический флакон"
+      },
+      {
+        "id": "72FD519D7D76CC86",
+        "title": "Переварщик веществ"
+      },
+      {
+        "id": "2BB53A938AC701F6",
+        "title": "Питательные вещества"
+      },
+      {
+        "id": "0F345E8C84056825",
+        "title": "Костюм из плоти"
+      },
+      {
+        "id": "655728DA72649DC5",
+        "title": "Биологический инструментарий"
+      },
+      {
+        "id": "394D87B9E9EE85E3",
+        "title": "Утробная воронка"
+      },
+      {
+        "id": "41923641209A11E0",
+        "title": "Язычок"
+      },
+      {
+        "id": "67C54C5688F05EF5",
+        "title": "Органическое соединение"
+      },
+      {
+        "id": "3043293EFCE6DF0C",
+        "title": "Сыворотки жизни"
+      },
+      {
+        "id": "6BB7BDD042DFB4BD",
+        "title": "Био-лаборатория"
+      },
+      {
+        "id": "0F2AAD7DE85CC297",
+        "title": "Био-инъектор"
+      },
+      {
+        "id": "3420572C2CCFD4DC",
+        "title": "Новые зачарования"
+      },
+      {
+        "id": "2A39FC0EDF3D2793",
+        "title": "Стол палеонтолога"
+      },
+      {
+        "id": "5B2684BF8291416A",
+        "title": "Опал"
+      },
+      {
+        "id": "77D1CEDFA8BFD701",
+        "title": "Разломы"
+      },
+      {
+        "id": "3293BDD0061385A9",
+        "title": "Хронoтовые часы"
+      },
+      {
+        "id": "475648D9A7A0B041",
+        "title": "Точка невозврата"
+      },
+      {
+        "id": "7CDF7C2AEC86BD3F",
+        "title": "Первая симуляция"
+      },
+      {
+        "id": "17E157848E8F5B20",
+        "title": "Тылацин"
+      },
+      {
+        "id": "10BF3DFCAB7C6FE4",
+        "title": "Латолоптус"
+      },
+      {
+        "id": "0973665437EC2815",
+        "title": "Костлявая лошадь"
+      },
+      {
+        "id": "23B9D66F4E352EA9",
+        "title": "Даеодон"
+      },
+      {
+        "id": "34102C0FDAC3BE5E",
+        "title": "Лептиктидиум"
+      },
+      {
+        "id": "77087AF0EE922679",
+        "title": "Каленкен"
+      },
+      {
+        "id": "3792725B0CF4286A",
+        "title": "Птица-слон"
+      },
+      {
+        "id": "6AB02F04F4A5A8E4",
+        "title": "Птица додо"
+      },
+      {
+        "id": "31FDFAE472A935E6",
+        "title": "Доедикурус"
+      },
+      {
+        "id": "5CF34B3B0DCAFD9F",
+        "title": "Йозеф"
+      },
+      {
+        "id": "29F4463FEC9EB28D",
+        "title": "Аномальные очки"
+      }
+    ]
+  },
+
+  {
+    "id": "61414541C07CD39D",
+    "title": "Сверхъестественное",
+    "group": "Механическая алхимия",
+    "icon": "https://cdn.modrinth.com/data/eWX2m1eM/6d2c24728d5e7e7ae20414f07d83f8de2a678a77.png",
+    "quests": [
+      {
+        "id": "43049659B5DC2048",
+        "title": "Спиритические сеансы"
+      },
+      {
+        "id": "662908ED36E6973A",
+        "title": "Символ Греха"
+      },
+      {
+        "id": "3E8DD768DBCBF722",
+        "title": "Священный путь"
+      },
+      {
+        "id": "4247676BD2C2FF20",
+        "title": "Алтарь жертвоприношений"
+      },
+      {
+        "id": "325160E39D8AF088",
+        "title": "Свечильник"
+      },
+      {
+        "id": "5BF8F78379056BDF",
+        "title": "Алтарилог"
+      },
+      {
+        "id": "5D7120DBEE7F5490",
+        "title": "Чаша для крови"
+      },
+      {
+        "id": "057D9ABA3D64C70D",
+        "title": "Ритуальные благовония"
+      },
+      {
+        "id": "78300DCF4D7B66AA",
+        "title": "Ковкий сплав"
+      },
+      {
+        "id": "1161D0002A4A667A",
+        "title": "Алхимический тигель"
+      },
+      {
+        "id": "6C1B437D918CB8CD",
+        "title": "Мастерская колдуна"
+      },
+      {
+        "id": "7A04F5A9F4562579",
+        "title": "Исследовательский стол"
+      },
+      {
+        "id": "1C10898B97A9B2B7",
+        "title": "Аптекарская стойка"
+      },
+      {
+        "id": "6BE849025EBEB518",
+        "title": "Символ Крови"
+      },
+      {
+        "id": "32F63901BC591C11",
+        "title": "Нечестивый символ"
+      },
+      {
+        "id": "789C8FFAE83B8496",
+        "title": "Жертва Исаака"
+      },
+      {
+        "id": "2C90983C0DD81D5E",
+        "title": "Зомбификация"
+      },
+      {
+        "id": "48FF6EE067C9C620",
+        "title": "Неживое подчинение"
+      },
+      {
+        "id": "35D5D5A0B46D6DF6",
+        "title": "Священный символ"
+      },
+      {
+        "id": "3A278539E5E14957",
+        "title": "Небесное исцеление"
+      },
+      {
+        "id": "5A56E9377D6E7DC0",
+        "title": "Божественное исцеление"
+      },
+      {
+        "id": "2C86C906710A7712",
+        "title": "Божественная кара"
+      },
+      {
+        "id": "59EB8E88707EFD5C",
+        "title": "Заклинание пламени"
+      },
+      {
+        "id": "22FA72887614569F",
+        "title": "Зов зимы"
+      },
+      {
+        "id": "6DFB2B76C5199D57",
+        "title": "Набор исследователя"
+      },
+      {
+        "id": "1EFD4186DA466F05",
+        "title": "Снаряжение культиста"
+      },
+      {
+        "id": "6BD3837A945B3B04",
+        "title": "Кристаллизация души"
+      },
+      {
+        "id": "293A3F94FCFDCAB9",
+        "title": "Коса жнеца душ"
+      },
+      {
+        "id": "505DC7AD6A65B0F5",
+        "title": "Секира палача"
+      },
+      {
+        "id": "21E0AF25278C910E",
+        "title": "Одеяние чернокнижника"
+      },
+      {
+        "id": "23C9DB2C28C4DEB4",
+        "title": "Инверсионная кирка"
+      },
+      {
+        "id": "77779147BD967E0F",
+        "title": "Заклинатель душ"
+      },
+      {
+        "id": "20C6949500517CB7",
+        "title": "Хрустальная рука"
+      },
+      {
+        "id": "0F350DF7B08C5AA3",
+        "title": "Костяное снаряжение"
+      },
+      {
+        "id": "0ADDBD283D4E4E3D",
+        "title": "Посох призывателя"
+      },
+      {
+        "id": "5C5855A1A33DF35B",
+        "title": "Мантия ворона"
+      },
+      {
+        "id": "10515CB4C8E4A228",
+        "title": "Коса смертоносца"
+      },
+      {
+        "id": "34DFE2626B3DBE12",
+        "title": "Кольцо архангела"
+      },
+      {
+        "id": "65152C8E03939962",
+        "title": "Бронзовая пластина"
+      },
+      {
+        "id": "1660B73C4947FC22",
+        "title": "Алый самоцвет"
+      },
+      {
+        "id": "1AA7251385DAF53C",
+        "title": "Кольцо бессилия"
+      }
+    ]
+  },
+  {
+    "id": "3352ECE2261BD39D",
+    "title": "Запрещенная тауматургия",
+    "group": "Механическая алхимия",
+    "icon": "https://www.minecraft-guides.com/wp-content/uploads/mcg-icons/other%20mods/forbidden_arcanus__dragon_scale.png",
+    "quests": [
+      {
+        "id": "0D16B36A1FE73565",
+        "title": "Этерия запрещенного"
+      },
+      {
+        "id": "1331E50B70D8E2D1",
+        "title": "Природные ресурсы"
+      },
+      {
+        "id": "64692F4974AD23B0",
+        "title": "Ореал"
+      },
+      {
+        "id": "729B59AD8FFFE449",
+        "title": "Привидения?"
+      },
+      {
+        "id": "737422DE72C68133",
+        "title": "Эдельбурские деревья"
+      },
+      {
+        "id": "1EF5B9E50AB74097",
+        "title": "Тёмная материя"
+      },
+      {
+        "id": "42791003910CF984",
+        "title": "Местная флора"
+      },
+      {
+        "id": "4627F322EE0A1CBC",
+        "title": "Клибано"
+      },
+      {
+        "id": "6E3ED636FA072140",
+        "title": "Чёрная дыра"
+      },
+      {
+        "id": "5C77E014D8148563",
+        "title": "Кузница Гефеста"
+      },
+      {
+        "id": "0CAECD9158C107A8",
+        "title": "Пьедесталы для кузни"
+      },
+      {
+        "id": "5D825F636D5E8AB6",
+        "title": "Кристальный обелиск"
+      },
+      {
+        "id": "02DB62E149FDAC33",
+        "title": "Охота во благо"
+      },
+      {
+        "id": "5302DA32D075CE7A",
+        "title": "Кузница Гефеста II"
+      },
+      {
+        "id": "021961DFC714AB0F",
+        "title": "Модификаторы"
+      },
+      {
+        "id": "4CB63BC5B257C8EB",
+        "title": "Кузнечный шаблон"
+      },
+      {
+        "id": "31D5E276E260343A",
+        "title": "Кузница Гефеста III"
+      },
+      {
+        "id": "31B45CB90B8D64C6",
+        "title": "Кузница Гефеста IV"
+      },
+      {
+        "id": "3D4D17E429599E14",
+        "title": "Чешуя дракона"
+      },
+      {
+        "id": "558D1A65CB2EC343",
+        "title": "Инструменты мистического дракона"
+      },
+      {
+        "id": "48374196C67C32F3",
+        "title": "Кузница Гефеста V"
+      },
+      {
+        "id": "58D33286483E7113",
+        "title": "Призма терраформирования"
+      },
+      {
+        "id": "0FA897A5246B84EE",
+        "title": "Стихийные призмы"
+      },
+      {
+        "id": "4BD4FEE93DCFFAA8",
+        "title": "Улучшения для кузни"
+      },
+      {
+        "id": "48EF18F8B4A9E47F",
+        "title": "Металлолом"
+      },
+      {
+        "id": "0F6C2DFA7978E4A6",
+        "title": "Квантовый ловец"
+      },
+      {
+        "id": "375786CF2EC742C3",
+        "title": "Амулет призрачного виденья"
+      },
+      {
+        "id": "13355805B4CB6569",
+        "title": "Эдельдревесное ведро"
+      },
+      {
+        "id": "3536A0A6AC31AA61",
+        "title": "Обсидиановый череп"
+      },
+      {
+        "id": "3AFFB83FC1FB5817",
+        "title": "Обсидиановый слиток"
+      },
+      {
+        "id": "457E390112C93E11",
+        "title": "Доспехи мистического дракона"
+      },
+      {
+        "id": "167E4FE2042C062D",
+        "title": "Линза сияния"
+      },
+      {
+        "id": "5019FA6C728E30AD",
+        "title": "Измеритель разума"
+      },
+      {
+        "id": "607DC2AE7E340509",
+        "title": "Мыло очищения"
+      },
+      {
+        "id": "399DF17CA36897FB",
+        "title": "Вечный обсидиановый череп"
+      },
+      {
+        "id": "1BDEB25E97F0257E",
+        "title": "Стихийная чешуя дракона"
+      },
+      {
+        "id": "60A55B4683309067",
+        "title": "Доспехи Тира"
+      }
+    ]
+  },
+  {
+    "id": "14BF7A7EE9CAF0AE",
+    "title": "Оккультные знания",
+    "group": "Демоны и духи",
+    "icon": "https://media.forgecdn.net/avatars/thumbnails/326/201/256/256/637445800885878392.png",
+    "quests": [
+      {
+        "id": "706D652ACDAB66F6",
+        "title": "Путеводитель по душам"
+      },
+      {
+        "id": "2AD922973899C0CD",
+        "title": "Жертвенные миски"
+      },
+      {
+        "id": "3D7E776E2A58FDBB",
+        "title": "Потусторонний самоцвет"
+      },
+      {
+        "id": "19F79DBA9AAE5F61",
+        "title": "Потустороннее огниво"
+      },
+      {
+        "id": "06D167BA06C97FAF",
+        "title": "Древо из иного мира"
+      },
+      {
+        "id": "6DB9FD4437079D63",
+        "title": "Книги привязки"
+      },
+      {
+        "id": "45EFDF4F2A4671B9",
+        "title": "Демонический плод"
+      },
+      {
+        "id": "4001E1D5215AC68B",
+        "title": "Снаряжение мясника"
+      },
+      {
+        "id": "650959281B8BA288",
+        "title": "Оккультный мел"
+      },
+      {
+        "id": "2BF76A48E71A1A1C",
+        "title": "Другие книги привязки"
+      },
+      {
+        "id": "08EE1D5965E5B5FA",
+        "title": "Камень души"
+      },
+      {
+        "id": "41499C7AC65DD5B3",
+        "title": "Перстень для фамильяра"
+      },
+      {
+        "id": "0124B05C1F364143",
+        "title": "Межпространственная шахта"
+      },
+      {
+        "id": "5182FBE03EF7DEC6",
+        "title": "Фолиот-рудокоп"
+      },
+      {
+        "id": "58641D1FFBB4DCCB",
+        "title": "Айзний"
+      },
+      {
+        "id": "1D02123141FCBDD1",
+        "title": "Наполненная кирка"
+      },
+      {
+        "id": "4C58FA03A25E5459",
+        "title": "Стабильная червоточина"
+      },
+      {
+        "id": "0076BABD24F92EE3",
+        "title": "Пульт доступа"
+      },
+      {
+        "id": "0C31AB1727B0E4D6",
+        "title": "Стабилизатор хранилища"
+      },
+      {
+        "id": "446721F6C70587FC",
+        "title": "Стабилизатор хранилища"
+      },
+      {
+        "id": "43DF33EF1EBEB219",
+        "title": "Стабилизатор хранилища"
+      },
+      {
+        "id": "1591A9B568EF74B7",
+        "title": "Стабилизатор хранилища"
+      },
+      {
+        "id": "4176A7DAE27186BC",
+        "title": "Межпространственное хранилище"
+      },
+      {
+        "id": "5C7B3D98E42681B9",
+        "title": "Жезл прорицания"
+      },
+      {
+        "id": "4A6F7937E2E66E81",
+        "title": "Щётка для мела"
+      },
+      {
+        "id": "32816F5AA77DBB02",
+        "title": "Эссенция демонического плода"
+      },
+      {
+        "id": "3A5EA471A14C9D40",
+        "title": "Ритуал: Круг Авира"
+      },
+      {
+        "id": "56F7E16A7A5754FC",
+        "title": "Разноцветные мелки"
+      },
+      {
+        "id": "042D6E2E73DF7A8F",
+        "title": "Ритуал: Сущность Африта"
+      },
+      {
+        "id": "2E9D5FF406C17CC0",
+        "title": "Потусторонние очки"
+      },
+      {
+        "id": "7E3B8677EA29584F",
+        "title": "Айзниевая кирка"
+      },
+      {
+        "id": "6B6A779653C897FC",
+        "title": "Волшебная лампа"
+      }
+    ]
+  },
+  {
+    "id": "186EDD6BEAAEB100",
+    "title": "Духовное плетение",
+    "group": "Демоны и духи",
+    "icon": "https://media.forgecdn.net/avatars/thumbnails/609/860/256/256/637991190649309653.png",
+    "quests": [
+      {
+        "id": "078BA270120C51E9",
+        "title": "Расщепление души"
+      },
+      {
+        "id": "6F1547DAFEA9FDD5",
+        "title": "Камень душ"
+      },
+      {
+        "id": "3D1F7328118564A3",
+        "title": "Рунное дерево"
+      },
+      {
+        "id": "335116A8395D091B",
+        "title": "Другие ценности глубин"
+      },
+      {
+        "id": "0CC8F0074703F7E1",
+        "title": "Коса душ"
+      },
+      {
+        "id": "6DC5CB865F904352",
+        "title": "Алтарь духов"
+      },
+      {
+        "id": "7D2A224FFFD25C13",
+        "title": "Ускорение алтаря"
+      },
+      {
+        "id": "2B5316AE9979EF23",
+        "title": "Слиток душестали"
+      },
+      {
+        "id": "6D23833A1EB68309",
+        "title": "Эфир"
+      },
+      {
+        "id": "6AA14F9DE02E821A",
+        "title": "Ткань духов"
+      },
+      {
+        "id": "60129169CE29BE2E",
+        "title": "Снаряжение из душестали"
+      },
+      {
+        "id": "3A0C6D1133F81B38",
+        "title": "Оружие из душестали"
+      },
+      {
+        "id": "44205F2743EA6D7E",
+        "title": "Набор шахида"
+      },
+      {
+        "id": "6897E89B387C2C96",
+        "title": "Душевные кольца"
+      },
+      {
+        "id": "133A876F8D5F0AC4",
+        "title": "Усиливает эффекты аксессуаров сбора духов."
+      },
+      {
+        "id": "79802F0E1B2FDD4C",
+        "title": "(без названия)"
+      },
+      {
+        "id": "54291363205BA857",
+        "title": "(без названия)"
+      },
+      {
+        "id": "4C2067C724297EBD",
+        "title": "(без названия)"
+      },
+      {
+        "id": "319B8FC2E5BC8044",
+        "title": "(без названия)"
+      },
+      {
+        "id": "32F7CD9E203A9832",
+        "title": "(без названия)"
+      },
+      {
+        "id": "2D2F8068E38A30FC",
+        "title": "(без названия)"
+      },
+      {
+        "id": "39BCE158B982A1B7",
+        "title": "(без названия)"
+      },
+      {
+        "id": "06CD1233185270CB",
+        "title": "Брошь и её подвиды"
+      },
+      {
+        "id": "0939B9B16CE4D369",
+        "title": "Рунический верстак"
+      },
+      {
+        "id": "79EEC06B00E7503D",
+        "title": "Тотем"
+      },
+      {
+        "id": "49DB47EB296C7242",
+        "title": "Процесс кристаллизации"
+      },
+      {
+        "id": "39B8F3FE72B729D6",
+        "title": "Завывающий колодец"
+      },
+      {
+        "id": "680E9F64DB24B560",
+        "title": "Потусторонние материалы"
+      },
+      {
+        "id": "411366ED9032EF53",
+        "title": "Чувство наития побудило вас кинуть свою энциклопедию в этот колодец."
+      },
+      {
+        "id": "4778D98BE084A8CA",
+        "title": "(без названия)"
+      },
+      {
+        "id": "1BD948CA7738E790",
+        "title": "Коса избавления"
+      },
+      {
+        "id": "275CABB691354B68",
+        "title": "Осквернённое обмундирование"
+      },
+      {
+        "id": "1CF858CE56960476",
+        "title": "Топор тяжести"
+      },
+      {
+        "id": "47E84ADEF15F799A",
+        "title": "Скипетр эрозии"
+      },
+      {
+        "id": "0BB009267E823AB0",
+        "title": "Мнемонический посох"
+      },
+      {
+        "id": "51A61B79BD1F517F",
+        "title": "Аксессуары"
+      },
+      {
+        "id": "0B61CAD9C7C131F3",
+        "title": "Эффект обжоррства вызывает голод но усиливает магию."
+      },
+      {
+        "id": "20C5A8BAB7B8260D",
+        "title": "Кольцо бездонности"
+      },
+      {
+        "id": "27E80FF6BA0A316B",
+        "title": "(без названия)"
+      },
+      {
+        "id": "1121B547CC1D606D",
+        "title": "(без названия)"
+      },
+      {
+        "id": "771BE24D0D141999",
+        "title": "(без названия)"
+      },
+      {
+        "id": "64B361F081DAEC8F",
+        "title": "Со временем с получением урона вы накапливаете заряд."
+      },
+      {
+        "id": "199AC106A0DAFA1D",
+        "title": "Одеяние охотника за душами"
+      },
+      {
+        "id": "5C4141560CAF6E7A",
+        "title": "Пояс охотника"
+      },
+      {
+        "id": "58DCDCDC8C13FCB8",
+        "title": "Тюрвинг"
+      },
+      {
+        "id": "2B6DB81BDEE15B90",
+        "title": "Ауритовый посох"
+      },
+      {
+        "id": "511B72283EC8803B",
+        "title": "Тигель духов"
+      },
+      {
+        "id": "1413C69CDCF2229C",
+        "title": "Катализатор духов"
+      },
+      {
+        "id": "046AEE5268022844",
+        "title": "Пилон"
+      },
+      {
+        "id": "7DB8B2F123ADAAA8",
+        "title": "Аугментация тигеля"
+      },
+      {
+        "id": "34B7A2996512BF27",
+        "title": "После крафта, имеет шанс восстановить немного субстрата."
+      },
+      {
+        "id": "588985C64CFCD908",
+        "title": "Усиливает слабейший атрибут, но взамен дает негативные эффекты."
+      },
+      {
+        "id": "63B0C75F0ADB43E5",
+        "title": "С некоторым шансом предотвращает трату прочности."
+      },
+      {
+        "id": "522BA405FAFD6B3A",
+        "title": "Может начать новый процесс создания до окончания прошлого."
+      },
+      {
+        "id": "64AF4A9123F04EF4",
+        "title": "Ускоряет."
+      },
+      {
+        "id": "65B86AFC3B5415AC",
+        "title": "Уменьшает неустойчивость."
+      },
+      {
+        "id": "1FD11535F51F1FCF",
+        "title": "Уменьшает потребление и увеличивает скорость."
+      },
+      {
+        "id": "70E517C052C07193",
+        "title": "Увеличивает удачу, взамен скорости."
+      },
+      {
+        "id": "18DF853CAB90BE7E",
+        "title": "(без названия)"
+      },
+      {
+        "id": "5C0D8DC28135D868",
+        "title": "Мешок для духов"
+      },
+      {
+        "id": "6BE689DE3DCB361F",
+        "title": "(без названия)"
+      },
+      {
+        "id": "2BFD042DF32DF032",
+        "title": "Зачарования для косы"
+      },
+      {
+        "id": "3E29E5E1D4D0FD63",
+        "title": "Эссенция и ткань"
+      },
+      {
+        "id": "674D16A27F8806A4",
+        "title": "Дощечка из запятного камня"
+      },
+      {
+        "id": "1CAC5A6EE95497AF",
+        "title": "(без названия)"
+      },
+      {
+        "id": "22CC738CB3E4901F",
+        "title": "(без названия)"
+      },
+      {
+        "id": "2F27162E421408B7",
+        "title": "(без названия)"
+      },
+      {
+        "id": "5F2B08AD3B980453",
+        "title": "(без названия)"
+      },
+      {
+        "id": "2F52099F6BD124F8",
+        "title": "(без названия)"
+      },
+      {
+        "id": "73B485C05308430B",
+        "title": "(без названия)"
+      },
+      {
+        "id": "7ED981363CADE768",
+        "title": "(без названия)"
+      },
+      {
+        "id": "70A671FEA32158DA",
+        "title": "(без названия)"
+      },
+      {
+        "id": "086AE0B580EF734E",
+        "title": "(без названия)"
+      },
+      {
+        "id": "60C706B634656966",
+        "title": "(без названия)"
+      },
+      {
+        "id": "0C2DF2960C8F8F65",
+        "title": "(без названия)"
+      },
+      {
+        "id": "630E831401CD5A4E",
+        "title": "(без названия)"
+      },
+      {
+        "id": "64F20F7C1DA92E88",
+        "title": "(без названия)"
+      },
+      {
+        "id": "589EA0DF5DC6E866",
+        "title": "(без названия)"
+      },
+      {
+        "id": "43FD32AE9A5F0A3B",
+        "title": "(без названия)"
+      },
+      {
+        "id": "3850222C274EA193",
+        "title": "(без названия)"
+      },
+      {
+        "id": "2A3C1168466EDB9B",
+        "title": "Зачарования для посоха"
+      },
+      {
+        "id": "5946BD1C3B83FECD",
+        "title": "Духовные ядра"
+      }
+    ]
+  },
+  {
+    "id": "73DFBBEA5A8378F4",
+    "title": "Магия злых духов",
+    "group": "Демоны и духи",
+    "icon": "https://static.wikia.nocookie.net/minecraft-magic-and-monsters/images/d/db/White_spell_scroll.png/revision/latest?cb=20241007221948",
+    "quests": [
+      {
+        "id": "448277CE6D3E0D96",
+        "title": "Запрещенное колдовство"
+      },
+      {
+        "id": "65DB3B231D85FC80",
+        "title": "Тотем корней"
+      },
+      {
+        "id": "44E5AB8FEDE56136",
+        "title": "Тотем душ"
+      },
+      {
+        "id": "1AED4EF78A8B84C5",
+        "title": "Инфузор"
+      },
+      {
+        "id": "499B8213046239A8",
+        "title": "Тёмная палочка"
+      },
+      {
+        "id": "76C673ADF2C5AF8B",
+        "title": "Проклятая клетка"
+      },
+      {
+        "id": "142A30C1145329D3",
+        "title": "Ритуалистика"
+      },
+      {
+        "id": "76CEE9E18CB34B96",
+        "title": "Ритуальная телепортация"
+      },
+      {
+        "id": "547EB11E3FE00F47",
+        "title": "Чародейство"
+      },
+      {
+        "id": "036E85BDACA227B3",
+        "title": "Мрачный инфузор"
+      },
+      {
+        "id": "287BB49DA737E4EF",
+        "title": "Реализация черного железа"
+      },
+      {
+        "id": "6473F5AD81BFDB95",
+        "title": "Тёмные одеяния"
+      },
+      {
+        "id": "55A8DA762A89E681",
+        "title": "Философский камень"
+      },
+      {
+        "id": "01610D7B63FDD9B4",
+        "title": "Философская булава"
+      },
+      {
+        "id": "30D228E387ABCA93",
+        "title": "Зловещая коса"
+      },
+      {
+        "id": "7ABCDA5B864E2B4D",
+        "title": "Тёмная коса"
+      },
+      {
+        "id": "0EC04937F1A02B43",
+        "title": "Коса смерти"
+      },
+      {
+        "id": "5D3A094DCA22CDBE",
+        "title": "Клыкастый кинжал"
+      },
+      {
+        "id": "504A57BF80DD0C7F",
+        "title": "Голодный кинжал"
+      },
+      {
+        "id": "6C5A15FEC1E572F9",
+        "title": "При меньше половины здоровья дарует иммунитет к стрелам, но блокирует вам возможность полета. (если вы могли)"
+      },
+      {
+        "id": "7CA691903D7FFFB2",
+        "title": "Мешок для фокусов"
+      },
+      {
+        "id": "098B1E11FE14950D",
+        "title": "Сумка для фокусов"
+      },
+      {
+        "id": "0524C3FF5B4C5830",
+        "title": "(без названия)"
+      },
+      {
+        "id": "002622B2664A253D",
+        "title": "Великий молот"
+      },
+      {
+        "id": "7D86E9D855E3C43B",
+        "title": "Костолобый молот"
+      },
+      {
+        "id": "7BD18AF64DC84181",
+        "title": "(без названия)"
+      },
+      {
+        "id": "0E62D515940005CC",
+        "title": "Монокль наводки"
+      },
+      {
+        "id": "1BE232CD7206A7FD",
+        "title": "Нечестивое одеяние"
+      },
+      {
+        "id": "1A0A96846D9F7CCF",
+        "title": "Арка"
+      },
+      {
+        "id": "4448CFA3B5463D01",
+        "title": "Пожиратель душ"
+      },
+      {
+        "id": "1B831ACA2334E32A",
+        "title": "Починщик душ"
+      },
+      {
+        "id": "6145781F4E3E8D94",
+        "title": "Самоцвет передачи"
+      },
+      {
+        "id": "721A423306B41AB6",
+        "title": "Судный день"
+      },
+      {
+        "id": "2502AE62BED77F15",
+        "title": "Мировые исследования"
+      },
+      {
+        "id": "459258E0674320C1",
+        "title": "Визирь"
+      },
+      {
+        "id": "32C982933E2D1811",
+        "title": "Властелин Черепов"
+      },
+      {
+        "id": "2C1830433369884C",
+        "title": "Министр"
+      },
+      {
+        "id": "60FDFE1BD149CDE6",
+        "title": "Королева пауков"
+      },
+      {
+        "id": "18A50AC9499DDEDF",
+        "title": "Визер-некромант"
+      },
+      {
+        "id": "308984F729374555",
+        "title": "Эндер-предвестник"
+      },
+      {
+        "id": "54E8142288D9B0C1",
+        "title": "Для призыва босса нужно 4 осколка пустоты. Вставь их в пустотное святилище и докажи свою силу привратнику эндера."
+      },
+      {
+        "id": "701B5E97D3088C1C",
+        "title": "Умертвие"
+      },
+      {
+        "id": "7783D747A504B025",
+        "title": "Око пустоты"
+      },
+      {
+        "id": "4742ECE4D124A276",
+        "title": "Крипта"
+      },
+      {
+        "id": "51282A710D534581",
+        "title": "Запретные знания"
+      },
+      {
+        "id": "7F96AB5BF359F55B",
+        "title": "Вознесение"
+      },
+      {
+        "id": "2896EC3D7911B757",
+        "title": "Базовые материалы"
+      },
+      {
+        "id": "741B94A3FA274FB4",
+        "title": "Чародейские фокусы"
+      },
+      {
+        "id": "42CD7944208DC6B7",
+        "title": "Старая карга"
+      },
+      {
+        "id": "2CB8E22F412C709E",
+        "title": "Громовержец"
+      },
+      {
+        "id": "649FBA014B1CFE33",
+        "title": "Тёмный свиток"
+      },
+      {
+        "id": "70F9F5F56E2302B1",
+        "title": "Лесной особняк"
+      },
+      {
+        "id": "1ADF93C8408634ED",
+        "title": "Болотяная хижина"
+      },
+      {
+        "id": "259DBF4E888228E4",
+        "title": "Паучье логово"
+      },
+      {
+        "id": "29F1D06ED2DB3F2C",
+        "title": "Одеяния великого"
+      },
+      {
+        "id": "2AC8C0D4C9689231",
+        "title": "Минувший свиток"
+      },
+      {
+        "id": "488DDBA3EABDF534",
+        "title": "Ключ пустоты"
+      },
+      {
+        "id": "7CE34B4DACA85B9E",
+        "title": "Пустотный клинок"
+      },
+      {
+        "id": "3744D38C1FC017B1",
+        "title": "Вечная энергия"
+      },
+      {
+        "id": "582AFFE20E08E5CB",
+        "title": "Некротическая жаровня"
+      },
+      {
+        "id": "186A658B37D6A275",
+        "title": "Тёмный металл"
+      },
+      {
+        "id": "7B2DC16F62DA9B7C",
+        "title": "Жуткая кирка"
+      },
+      {
+        "id": "4688187702470CBD",
+        "title": "Лопата могильщика"
+      },
+      {
+        "id": "30EB964AC0F56162",
+        "title": "Бледная сталь"
+      },
+      {
+        "id": "040DB74B7A3A4716",
+        "title": "Одержимое зеркало"
+      },
+      {
+        "id": "5207BC8571F0D7C6",
+        "title": "Снаряжение"
+      },
+      {
+        "id": "38ED259CB8077A35",
+        "title": "(без названия)"
+      },
+      {
+        "id": "60C794825DA15238",
+        "title": "(без названия)"
+      },
+      {
+        "id": "720E2518BAC1A54D",
+        "title": "(без названия)"
+      },
+      {
+        "id": "74F6B2F802B0FED7",
+        "title": "(без названия)"
+      },
+      {
+        "id": "3B124B8FA9B7E395",
+        "title": "(без названия)"
+      },
+      {
+        "id": "6D678F0DD5828598",
+        "title": "(без названия)"
+      },
+      {
+        "id": "2BBE801420D51322",
+        "title": "(без названия)"
+      },
+      {
+        "id": "2737E88FCBF6564F",
+        "title": "(без названия)"
+      },
+      {
+        "id": "7C66777DCF4F11A8",
+        "title": "(без названия)"
+      },
+      {
+        "id": "18B4E55166ED8CDB",
+        "title": "(без названия)"
+      },
+      {
+        "id": "3D4BA461C366BAAD",
+        "title": "Требует изучения минувшего свитка для крафта."
+      },
+      {
+        "id": "18CB8FFD2E2B6B9B",
+        "title": "(без названия)"
+      },
+      {
+        "id": "7448B33F9DCD33F9",
+        "title": "(без названия)"
+      },
+      {
+        "id": "5CE2878C9CF9AA45",
+        "title": "(без названия)"
+      },
+      {
+        "id": "19944411037F76B2",
+        "title": "Акссесуары"
+      },
+      {
+        "id": "6B67DC3657931F53",
+        "title": "(без названия)"
+      },
+      {
+        "id": "6AD980C9ECF6B4B3",
+        "title": "(без названия)"
+      },
+      {
+        "id": "20583EA5DF31520E",
+        "title": "Немедленно собирает опыт при убийстве моба вами или вашим прислужником."
+      },
+      {
+        "id": "6CE6AC31F5763344",
+        "title": "(без названия)"
+      },
+      {
+        "id": "26CD561D2050F260",
+        "title": "Увеличивает урон заклинаний огненного и морозного дыхания."
+      },
+      {
+        "id": "75CBFFB9D38256C8",
+        "title": "(без названия)"
+      },
+      {
+        "id": "247F46DF44474F1F",
+        "title": "Отпугивает криперов и фантомов."
+      },
+      {
+        "id": "22FEBCBAA11A1CBA",
+        "title": "Чтобы зарядить, должен находиться в 8 блоках от рабочего морского источника."
+      },
+      {
+        "id": "00709EF964D0F098",
+        "title": "Поглощает гнилую плоть из инвентаря, когда вы будете голодны амулет покормит вас."
+      },
+      {
+        "id": "5C54B326960105E7",
+        "title": "(без названия)"
+      },
+      {
+        "id": "0C045E1D9161BA1B",
+        "title": "Адский некромант"
+      },
+      {
+        "id": "7895077E5EC25547",
+        "title": "Знания"
+      },
+      {
+        "id": "534DC7D0C35F2C87",
+        "title": "(без названия)"
+      },
+      {
+        "id": "62099CD1C1861461",
+        "title": "(без названия)"
+      },
+      {
+        "id": "43D4DD00ECB65FBF",
+        "title": "(без названия)"
+      },
+      {
+        "id": "42F676E86A9606A5",
+        "title": "(без названия)"
+      },
+      {
+        "id": "01AE6F2433ACD800",
+        "title": "(без названия)"
+      },
+      {
+        "id": "726B99F1D8A89CE9",
+        "title": "(без названия)"
+      },
+      {
+        "id": "5C05D287E51A863A",
+        "title": "(без названия)"
+      },
+      {
+        "id": "42A63B3DA4DAA09C",
+        "title": "(без названия)"
+      },
+      {
+        "id": "1EA52D00D75B9A80",
+        "title": "(без названия)"
+      },
+      {
+        "id": "2B8CB24FB86989A3",
+        "title": "Личная армия слуг"
+      },
+      {
+        "id": "53A2BEC6D3195975",
+        "title": "Скалковый пожиратель"
+      },
+      {
+        "id": "2AD8FA33BE03A104",
+        "title": "Чёрный кристалл"
+      },
+      {
+        "id": "3DBC4AF6A2189AD5",
+        "title": "Зловещий костёр"
+      },
+      {
+        "id": "6F0A7ED3E4A4A4C4",
+        "title": "Назначение лидера"
+      },
+      {
+        "id": "0178EFF0FF166813",
+        "title": "Рейды"
+      },
+      {
+        "id": "581D866456002B2E",
+        "title": "Управление"
+      },
+      {
+        "id": "3876507650530A1E",
+        "title": "Фокус приказания"
+      },
+      {
+        "id": "118C1B717233164F",
+        "title": "Пленные"
+      },
+      {
+        "id": "3161CFA400A18B96",
+        "title": "Эзотерический тессеракт"
+      },
+      {
+        "id": "5A99FC74A0C18385",
+        "title": "Огненная клетка"
+      },
+      {
+        "id": "05D545C0D9BAE13B",
+        "title": "Ведьмины варева"
+      },
+      {
+        "id": "7BEFB317A540AA6A",
+        "title": "Тигель ведьмы"
+      },
+      {
+        "id": "2428CC6A52C0F174",
+        "title": "Последовательность"
+      },
+      {
+        "id": "12F18B907D380910",
+        "title": "Рабочее место"
+      },
+      {
+        "id": "75AE5F6126C65856",
+        "title": "Шляпа карги"
+      },
+      {
+        "id": "04AD4EC33618AC6C",
+        "title": "Мешок для варева"
+      },
+      {
+        "id": "59221316AD7D5278",
+        "title": "Одержимая стойка"
+      },
+      {
+        "id": "1D9C06F4D461453A",
+        "title": "Одержимое стекло"
+      },
+      {
+        "id": "33EB5FAB3AB32591",
+        "title": "Зловещий посох"
+      }
+    ]
+  },
+  
+  {
+    "id": "19BC2C398E60971E",
+    "title": "Райский сад",
+    "group": "Иные измерения",
+    "icon": "https://aether.wiki.gg/images/Modern_White_Apple.png?e320e3",
+    "quests": [
+      {
+        "id": "394E7A430FABFDA6",
+        "title": "Райский мир"
+      },
+      {
+        "id": "32BC14DDAAA3CBCD",
+        "title": "Бронзовое хранилище"
+      },
+      {
+        "id": "666AC05D3FF0700F",
+        "title": "Медаль Победы"
+      },
+      {
+        "id": "3F6C15D63A2BC339",
+        "title": "Серебрянное хранилище"
+      },
+      {
+        "id": "6B453BD9F28E2B9D",
+        "title": "Золотое хранилище"
+      },
+      {
+        "id": "08674945FBDC4ABD",
+        "title": "Инкубатор"
+      },
+      {
+        "id": "703F762B6B480098",
+        "title": "Чёрный Моа"
+      },
+      {
+        "id": "1DDEFE535A773DBE",
+        "title": "Белый Моа"
+      },
+      {
+        "id": "58C9755001BE2F2E",
+        "title": "Синий Моа"
+      },
+      {
+        "id": "33BE9776C7ED5848",
+        "title": "Алтарь Солнца"
+      },
+      {
+        "id": "7309853C4A806451",
+        "title": "Алтарь"
+      },
+      {
+        "id": "2326388A965C02AE",
+        "title": "Зачарование предметов"
+      },
+      {
+        "id": "5283FABF8A542C8A",
+        "title": "Ремонт вещей"
+      },
+      {
+        "id": "68E4170BAFF11C61",
+        "title": "Бензин для алтаря"
+      },
+      {
+        "id": "43A3C6E490EFB5CD",
+        "title": "Сооружения"
+      }
+    ]
+  },
+  {
+    "id": "6BF8079699512BDF",
+    "title": "Жужжилище",
+    "group": "Иные измерения",
+    "icon": "https://minecraft.wiki/images/Honeycomb_JE2_BE2.png?2ecff",
+    "quests": [
+      {
+        "id": "0D64EC5B74E38138",
+        "title": "Пчелиная пыльца"
+      },
+      {
+        "id": "0774DA18865182EE",
+        "title": "Красный окаменелый воск"
+      },
+      {
+        "id": "37842AC6D972D5C2",
+        "title": "Фиолетовый окаменелый воск"
+      },
+      {
+        "id": "03B0375EE0622FAC",
+        "title": "Синий окаменелый воск"
+      },
+      {
+        "id": "6926BA8F164E30E9",
+        "title": "Зелёный окаменелый воск"
+      },
+      {
+        "id": "545389896A52EA48",
+        "title": "Жёлтый окаменелый воск"
+      },
+      {
+        "id": "758C974C99E1CC55",
+        "title": "Белый окаменелый воск"
+      },
+      {
+        "id": "678C6C0C3AC91E51",
+        "title": "Эссенция Ярости"
+      },
+      {
+        "id": "6A6E4D2A8DB8DF29",
+        "title": "Эссенция Знаний"
+      },
+      {
+        "id": "161B10C25EE63392",
+        "title": "Эссенция Покоя"
+      },
+      {
+        "id": "55C9C2E3B26C1ABF",
+        "title": "Эссенция Жизни"
+      },
+      {
+        "id": "6198AEF04AD6A066",
+        "title": "Эссенция Света"
+      },
+      {
+        "id": "154452A5B5478D57",
+        "title": "Эссенция Непрерывности"
+      },
+      {
+        "id": "21D8C2272DE25728",
+        "title": "Липкое измерение"
+      },
+      {
+        "id": "0584A2ADBE447CA8",
+        "title": "Пчелиное исчезновение"
+      },
+      {
+        "id": "1938A78004A3AA5F",
+        "title": "Пчелиный ориентир"
+      },
+      {
+        "id": "4C6D19A99EE7B340",
+        "title": "Жужжащий чемоданчик"
+      },
+      {
+        "id": "0DB45A8C46BAEDAD",
+        "title": "Воющие конструкции"
+      },
+      {
+        "id": "405120E840F101FF",
+        "title": "Цветочные луга"
+      },
+      {
+        "id": "1A78A5FF992C9CBF",
+        "title": "Колонна улья"
+      },
+      {
+        "id": "301B208A383170C5",
+        "title": "Стены улья"
+      },
+      {
+        "id": "710C3387D06E5A79",
+        "title": "Кристальный каньон"
+      },
+      {
+        "id": "30F7563158A366B3",
+        "title": "Сахарные основания"
+      },
+      {
+        "id": "51085894E2336732",
+        "title": "Опылённые столбы"
+      },
+      {
+        "id": "2320FE728C818353",
+        "title": "Опылённые поля"
+      },
+      {
+        "id": "5CA34C2E08109FFF",
+        "title": "Наберу побольше, обмажусь им полностью."
+      },
+      {
+        "id": "1DE631F05CE91483",
+        "title": "Дома пригодится, не знаю зачем, но пригодится."
+      },
+      {
+        "id": "48810638501A2DE4",
+        "title": "Цветочный букет"
+      },
+      {
+        "id": "1BD449726705B277",
+        "title": "Остатки древних механизмов разбросаны по улью, отломаю и я парочку."
+      },
+      {
+        "id": "3C63C389F1F25560",
+        "title": "Жую уже продолжительное время, но все ещё не могу понять, это сахарные кристаллы или уже мои зубы?"
+      },
+      {
+        "id": "0D285F8A2DEFBAFC",
+        "title": "Ничем не отличается по вкусу от предыдущего."
+      },
+      {
+        "id": "5036237F59D1B54D",
+        "title": "Шлем безжальной пчелы"
+      },
+      {
+        "id": "7DFFEF75DB9133D4",
+        "title": "Пчелиный нагрудник"
+      },
+      {
+        "id": "0A7AFEE363D4D56D",
+        "title": "Поножи медоносной пчелы"
+      },
+      {
+        "id": "1BC742E174D438AF",
+        "title": "Ботинки пчелы-плотника"
+      },
+      {
+        "id": "3201404D9FF85C6E",
+        "title": "Шлем безжальной пчелы 2"
+      },
+      {
+        "id": "4FA939D31EED8A5F",
+        "title": "Шмелиный нагрудник"
+      },
+      {
+        "id": "684150F8BD90C8D5",
+        "title": "Поножи медоносной пчелы 2"
+      },
+      {
+        "id": "2311EE8C95235976",
+        "title": "Чоботы пчелы-плотника"
+      },
+      {
+        "id": "43AAFF7384156F69",
+        "title": "Венок"
+      },
+      {
+        "id": "1FDE99F19F3D079E",
+        "title": "Позволяет хранить пчел, а так же выстреливать ими же."
+      },
+      {
+        "id": "304DDA9302A65D5C",
+        "title": "Стреляет сахарными кристаллами, нанося при этом довольно таки неплохой урон противнику."
+      },
+      {
+        "id": "1EAB4D753440741D",
+        "title": "Копьё-жало"
+      },
+      {
+        "id": "4436558077F78922",
+        "title": "По началу данный щит вам покажется очень слабым, но мере его улучшения в будущем он станет намного сильнее и прочнее."
+      },
+      {
+        "id": "7CEFE3BA48259C4A",
+        "title": "Пчелиная похлёбка"
+      },
+      {
+        "id": "7319D8F4021E3C44",
+        "title": "Птичье, кхм, пчелиное молочко"
+      },
+      {
+        "id": "6B6E26CD6770D346",
+        "title": "Улей-ные отношения"
+      },
+      {
+        "id": "2A1878C24D25C33A",
+        "title": "Как выпасть из дупла?"
+      },
+      {
+        "id": "11989F140E95A6E8",
+        "title": "А как же попасть в само дупло?"
+      },
+      {
+        "id": "239B44A4E243A11A",
+        "title": "Редкая пчела"
+      },
+      {
+        "id": "169D26E8E567DB7F",
+        "title": "Шмеллиафан"
+      },
+      {
+        "id": "50B32EB6FD0319EA",
+        "title": "Корневик"
+      },
+      {
+        "id": "1EFF121B8D9D23D1",
+        "title": "Медовый слизень"
+      },
+      {
+        "id": "199CC34AABC4E8FC",
+        "title": "Ячеистый лабиринт"
+      },
+      {
+        "id": "10058C58BC87F171",
+        "title": "Пчелиный отель"
+      },
+      {
+        "id": "0D65349173FC2956",
+        "title": "Бойцовский пчелиный клуб"
+      },
+      {
+        "id": "1796BB9406D11A88",
+        "title": "GPS для Королевы"
+      },
+      {
+        "id": "79533A13796C2E16",
+        "title": "Королевские покои"
+      },
+      {
+        "id": "43F9940D21BEF775",
+        "title": "Королева к вашим услугам"
+      },
+      {
+        "id": "1D4DE54630DEF7FE",
+        "title": "Дает спешку на непродолжительное время."
+      }
+    ]
+  },
+  {
+    "id": "22CBE3078DA871C1",
+    "title": "Зов Бездны",
+    "group": "Иные измерения",
+    "icon": "https://www.minecraft-guides.com/wp-content/uploads/2025/06/Frozen_Chest.png",
+    "quests": [
+      {
+        "id": "4022714E967C385A",
+        "title": "Проклятие капитана"
+      },
+      {
+        "id": "36EC7EFD75A923B0",
+        "title": "Океанический бриз"
+      },
+      {
+        "id": "0B627BA9EE0D6455",
+        "title": "Горн"
+      },
+      {
+        "id": "561634ABA6667718",
+        "title": "Дух капитана"
+      },
+      {
+        "id": "6219AA04CDCCCD41",
+        "title": "Убежище Капитана"
+      },
+      {
+        "id": "73C4151D8CABD490",
+        "title": "Руна шторма"
+      },
+      {
+        "id": "5ADFE5F0BE814B9B",
+        "title": "Матерь лабиринта"
+      },
+      {
+        "id": "417D2E94988F8F0B",
+        "title": "Аместиты бездны"
+      },
+      {
+        "id": "59610B2E5A09F439",
+        "title": "Одеяние бездны"
+      },
+      {
+        "id": "2B3DBD5681D889E2",
+        "title": "Топхельм"
+      },
+      {
+        "id": "1AF3E9FDC56FF33B",
+        "title": "Тиара"
+      },
+      {
+        "id": "316466180FB4A997",
+        "title": "Шепот бездны"
+      },
+      {
+        "id": "3C0B2C81FEE85B75",
+        "title": "Плавникорез"
+      },
+      {
+        "id": "2805D9B5C9BC5179",
+        "title": "Рассекатель"
+      },
+      {
+        "id": "3E4E374A7457F984",
+        "title": "Кинжал жадности"
+      },
+      {
+        "id": "502A0EE7300DB8C4",
+        "title": "Затонувший корабль"
+      },
+      {
+        "id": "32B61023D4C2F6EC",
+        "title": "Снаряжение водолаза"
+      },
+      {
+        "id": "1FBCCEF47CADCECD",
+        "title": "Роза лабиринта"
+      },
+      {
+        "id": "156A0852216670A8",
+        "title": "Остатки прошлого"
+      },
+      {
+        "id": "686EBE67B22857A8",
+        "title": "Ужасающие доспехи"
+      },
+      {
+        "id": "2620DD1F9A30B83A",
+        "title": "Ужасающий меч"
+      },
+      {
+        "id": "0842EDC2AB265636",
+        "title": "Измученные души"
+      }
+    ]
+  },
+  {
+    "id": "73E46C69354AA71E",
+    "title": "Искаженный мир",
+    "group": "Иные измерения",
+    "icon": "https://media.forgecdn.net/avatars/thumbnails/1556/1/256/256/639009711557105187.png",
+    "quests": [
+      {
+        "id": "04C6251FC7323660",
+        "title": "Неизвиданные земли"
+      },
+      {
+        "id": "2BE1D3D5A2734194",
+        "title": "Хозяин лесных владений"
+      },
+      {
+        "id": "68DA8C6E8E5159B0",
+        "title": "Новый владелец леса"
+      },
+      {
+        "id": "1C272B544DB56167",
+        "title": "Прыжок во тьму"
+      },
+      {
+        "id": "40C283DE64C4CC63",
+        "title": "Небытие постапокалиптических руин"
+      },
+      {
+        "id": "36EA7ACDA1F804BE",
+        "title": "Утомительный голод"
+      },
+      {
+        "id": "13391DCC832DCCE3",
+        "title": "Очищение разума"
+      },
+      {
+        "id": "68367173E9C0E5EC",
+        "title": "Алхимическая станция"
+      },
+      {
+        "id": "0466BEF3395468EA",
+        "title": "Эликсир"
+      },
+      {
+        "id": "3FA09E672EDE8560",
+        "title": "Датчик Небытиейгера"
+      },
+      {
+        "id": "5D036F86952E9D7D",
+        "title": "Усыпальница неживого"
+      },
+      {
+        "id": "6A9F8D0303EAF34C",
+        "title": "Заклинатель нежити"
+      },
+      {
+        "id": "7F8FC1AF86C1928A",
+        "title": "Рунный горн"
+      },
+      {
+        "id": "2794A33F3FFA6BE4",
+        "title": "Пустая руна"
+      },
+      {
+        "id": "743A2F6F73E2594C",
+        "title": "Пустая каменная руна"
+      },
+      {
+        "id": "3F0E8116CC844808",
+        "title": "Крепость на горизонте"
+      },
+      {
+        "id": "7BDD3AD13DCE3D25",
+        "title": "Связка порочных ключей"
+      },
+      {
+        "id": "5C863790BA88D478",
+        "title": "Осколки чужих душ"
+      },
+      {
+        "id": "26754E9E14D9E010",
+        "title": "Подозрительный самоцвет"
+      },
+      {
+        "id": "085559EB1A9DB1DD",
+        "title": "Да здравствует король!"
+      },
+      {
+        "id": "59D0EEA4D9F24CAF",
+        "title": "Элементальная алхимическая станция"
+      },
+      {
+        "id": "0814EC4CD5C9A9AB",
+        "title": "Алхимическая станция мастера"
+      },
+      {
+        "id": "3845C5F032105FBC",
+        "title": "Ещё один эликсир"
+      },
+      {
+        "id": "4F6480845335616A",
+        "title": "Колбы"
+      },
+      {
+        "id": "467CC4F26C49A1EC",
+        "title": "Флаконы"
+      },
+      {
+        "id": "7E95982AE766C66D",
+        "title": "Выбор будущего ремесла"
+      },
+      {
+        "id": "70351281725BAB0A",
+        "title": "Насыщенные руны"
+      },
+      {
+        "id": "5E041F7C68DA82D8",
+        "title": "Насыщенные каменные руны"
+      },
+      {
+        "id": "44066D7C563B4DB4",
+        "title": "Стихийный манипулятор"
+      },
+      {
+        "id": "2A1F286D1CC42238",
+        "title": "Тяжелый верстак"
+      },
+      {
+        "id": "4F6F7C6C7AAD9005",
+        "title": "Шаблон природы"
+      },
+      {
+        "id": "7719E27A1571545D",
+        "title": "Шаблон океана"
+      },
+      {
+        "id": "540064DF8C613111",
+        "title": "Шаблон огня"
+      },
+      {
+        "id": "048585E306E0E8EB",
+        "title": "Шаблон пустоты"
+      },
+      {
+        "id": "5BF5888680D59F1B",
+        "title": "Одеяния природы"
+      },
+      {
+        "id": "10BB71CDCAB1286A",
+        "title": "Сет глубин океана"
+      },
+      {
+        "id": "17757E7484050765",
+        "title": "Инфернальное одеяние"
+      },
+      {
+        "id": "35FD4A2F8744FD65",
+        "title": "Набор разрушения"
+      },
+      {
+        "id": "7100843DAF3CD20C",
+        "title": "Доспехи из черного золота"
+      },
+      {
+        "id": "2B182D33E7AA47C0",
+        "title": "Дубина и лук"
+      },
+      {
+        "id": "53E2B64CF0BDACED",
+        "title": "Лесной инструментарий"
+      },
+      {
+        "id": "2F04BE99305054F8",
+        "title": "Кораловое снаряжение"
+      },
+      {
+        "id": "3651A33C2A797D66",
+        "title": "Обжигающее касание"
+      },
+      {
+        "id": "4092AF4B86458132",
+        "title": "Грань небытия"
+      },
+      {
+        "id": "2C6B9B60BFC3CB98",
+        "title": "Улучшенная алхимическая станция"
+      },
+      {
+        "id": "2E38716A9BB6440E",
+        "title": "Ювелирный стол"
+      },
+      {
+        "id": "1ACD218A728DB9B7",
+        "title": "Каждый облик инвидуальный по своему, ведь он подходит лишь к определенному изделию."
+      },
+      {
+        "id": "3BD6ED12B9F0523D",
+        "title": "Каждый облик инвидуальный по своему, ведь он подходит лишь к определенному изделию."
+      },
+      {
+        "id": "7EFFA578152F00F0",
+        "title": "Каждый облик инвидуальный по своему, ведь он подходит лишь к определенному изделию."
+      },
+      {
+        "id": "11094110CC8B978E",
+        "title": "Каждый облик инвидуальный по своему, ведь он подходит лишь к определенному изделию."
+      },
+      {
+        "id": "5F5BD8D3910899EE",
+        "title": "Каждый облик инвидуальный по своему, ведь он подходит лишь к определенному изделию."
+      },
+      {
+        "id": "1CC123716E33DF44",
+        "title": "Каждый облик инвидуальный по своему, ведь он подходит лишь к определенному изделию."
+      },
+      {
+        "id": "5FA9189BCFD55AB3",
+        "title": "Каждый облик инвидуальный по своему, ведь он подходит лишь к определенному изделию."
+      },
+      {
+        "id": "6F0DC2555853984C",
+        "title": "Каждый облик инвидуальный по своему, ведь он подходит лишь к определенному изделию."
+      },
+      {
+        "id": "218C61B346261E98",
+        "title": "Каждый облик инвидуальный по своему, ведь он подходит лишь к определенному изделию."
+      },
+      {
+        "id": "55FCCEC7ECFA2CB1",
+        "title": "Каждый облик инвидуальный по своему, ведь он подходит лишь к определенному изделию."
+      },
+      {
+        "id": "225FD20FD7B30596",
+        "title": "Загадочные леса"
+      },
+      {
+        "id": "0A73BBD44D5B6247",
+        "title": "Шаблоны улучшений"
+      },
+      {
+        "id": "63E7ED01B41CF765",
+        "title": "Валорийские дары"
+      },
+      {
+        "id": "53A8054898E3B618",
+        "title": "Шкатулка для рун"
+      }
+    ]
+  },
+  {
+    "id": "47FB2D3A58992B3D",
+    "title": "Созидание Арканы",
+    "group": "Высшее Исскуство",
+    "icon": "https://media.forgecdn.net/avatars/thumbnails/1071/163/256/256/638606575324410194.png",
+    "quests": [
+      {
+        "id": "70733127817B2890",
+        "title": "Магия древних источников"
+      },
+      {
+        "id": "5B622B70C8BFEF50",
+        "title": "Шахтерские дела"
+      },
+      {
+        "id": "1EB738C416DB4CBF",
+        "title": "Трансмутационный период"
+      },
+      {
+        "id": "5CB306113575721E",
+        "title": "Окулус-репаро!"
+      },
+      {
+        "id": "7B62A020A984DB08",
+        "title": "Мелок с причудами"
+      },
+      {
+        "id": "70A7FB2F5A17F3F7",
+        "title": "Первый ритуал"
+      },
+      {
+        "id": "092E872082BDF80D",
+        "title": "Сияние ягнят"
+      },
+      {
+        "id": "6E66C36283207BDF",
+        "title": "Букеты спелых роз"
+      },
+      {
+        "id": "37DDAA9AA2A1FECB",
+        "title": "Исскусный управленец"
+      },
+      {
+        "id": "643DC47EF012D26B",
+        "title": "Мешок похитителя"
+      },
+      {
+        "id": "32F72D40AA08EBCA",
+        "title": "Ритуал определения"
+      },
+      {
+        "id": "19103C50DF4EC35E",
+        "title": "Общипанные курицы"
+      },
+      {
+        "id": "6E99D1F6B118B7B3",
+        "title": "Ритуал причуд"
+      },
+      {
+        "id": "0F121747C4A76FB5",
+        "title": "Станок чертежей"
+      },
+      {
+        "id": "29B5083BBBCBF413",
+        "title": "Заклинание на руках"
+      },
+      {
+        "id": "76C18DAFE6405B2F",
+        "title": "Властвуй, делегируй, преодолевай"
+      },
+      {
+        "id": "02074668B29F180F",
+        "title": "II уровень"
+      },
+      {
+        "id": "3A0D739EB8FCC8EE",
+        "title": "Патчи или пластыри"
+      },
+      {
+        "id": "2882E57105C3DAA1",
+        "title": "Стол черчения рун"
+      },
+      {
+        "id": "06836E2A61CC58CF",
+        "title": "Магическая печь"
+      },
+      {
+        "id": "03AC29C1D6092A43",
+        "title": "Магическая наковальня"
+      },
+      {
+        "id": "6A3C3A5749F58896",
+        "title": "Набор рукоделия"
+      },
+      {
+        "id": "7D69DFFC079FE5D6",
+        "title": "Жезл мага-профессионала"
+      },
+      {
+        "id": "573712E18DD56A3D",
+        "title": "Волшебная метла"
+      },
+      {
+        "id": "7ED225C15BD5F8EF",
+        "title": "Фрагмент кристалла маны"
+      },
+      {
+        "id": "59C67135E5328C54",
+        "title": "Заколдованные пилоны"
+      },
+      {
+        "id": "6873C80A0AC79177",
+        "title": "Второе заклинание"
+      },
+      {
+        "id": "7066818A279E060C",
+        "title": "Приблатненный магический костюм"
+      },
+      {
+        "id": "7BB420EBAB6128DB",
+        "title": "Природные элементали"
+      },
+      {
+        "id": "0650798B8680C4C3",
+        "title": "Скульптор-аматор"
+      },
+      {
+        "id": "0E738DDD4D4C5D47",
+        "title": "Букварь колдуна"
+      },
+      {
+        "id": "0D9D0A28FD5D8710",
+        "title": "Таинственные пакетики"
+      },
+      {
+        "id": "7ADC93A6DFD021A1",
+        "title": "Фильтр дыма Элдрина"
+      },
+      {
+        "id": "71FC146055F2E2AA",
+        "title": "Шахтерская пометка"
+      },
+      {
+        "id": "778E33E3B2CA7329",
+        "title": "Станция големов"
+      },
+      {
+        "id": "1C6540351836C7CE",
+        "title": "Первый клиент"
+      },
+      {
+        "id": "6170120CB39FBA09",
+        "title": "III уровень"
+      },
+      {
+        "id": "3E236E4291792819",
+        "title": "Ещё одна бумага с буквами"
+      },
+      {
+        "id": "25210BAC3B561070",
+        "title": "Покровитель твоего ока"
+      },
+      {
+        "id": "417F82EDA949B0E4",
+        "title": "Древние артефакты"
+      },
+      {
+        "id": "44102339DFCD8F71",
+        "title": "Заколдованный пилон"
+      },
+      {
+        "id": "38BF6D4E82A14517",
+        "title": "Гримуар колдуна"
+      },
+      {
+        "id": "38889FC73BA33FE3",
+        "title": "Бегущий по крепости"
+      },
+      {
+        "id": "4611D56F4D04A715",
+        "title": "Путешествие в никуда"
+      },
+      {
+        "id": "5D6E251BCC9B2C3E",
+        "title": "Гробницы Элдрина"
+      },
+      {
+        "id": "5DFB745AB7622A8F",
+        "title": "Второй клиент"
+      },
+      {
+        "id": "525EF4400B3F5F21",
+        "title": "Заключенный на глубине"
+      },
+      {
+        "id": "01555C52C4D1E436",
+        "title": "Разочарователь"
+      },
+      {
+        "id": "799335C798A51BD7",
+        "title": "Ритуал святилища"
+      },
+      {
+        "id": "5FF93B4E1E686E16",
+        "title": "IV уровень"
+      },
+      {
+        "id": "483D0AD9A73DAD68",
+        "title": "Гарри Потный"
+      },
+      {
+        "id": "248FD486D005A52E",
+        "title": "Алтарь Элдрина"
+      },
+      {
+        "id": "1ED4D01227DD3BE8",
+        "title": "Стихийные проводники"
+      },
+      {
+        "id": "1E3874EB2F7B2FEA",
+        "title": "Изъятие нефти"
+      },
+      {
+        "id": "210C3EF381B7AC8A",
+        "title": "Расколдованный пилон"
+      },
+      {
+        "id": "30C170965CB52EAF",
+        "title": "Потусторонний туннель"
+      },
+      {
+        "id": "47CC287B365F4A1E",
+        "title": "Пергамент со стихами"
+      },
+      {
+        "id": "7F4000FB5005A6FE",
+        "title": "Укротитель рептилий"
+      },
+      {
+        "id": "38703F54DB3C5ABE",
+        "title": "Перегар в бутылке"
+      },
+      {
+        "id": "6268E0B58D56F98B",
+        "title": "Ритуал призыва Одина"
+      },
+      {
+        "id": "0E0B1F337FF2FC9D",
+        "title": "Большой сгусток элементаля"
+      },
+      {
+        "id": "2539F60F217A90BA",
+        "title": "С пылу, с жару"
+      },
+      {
+        "id": "4F2D8C208306E881",
+        "title": "Мастер?"
+      },
+      {
+        "id": "7BD01C2407D54711",
+        "title": "V уровень"
+      },
+      {
+        "id": "7B8C56180632CB50",
+        "title": "Недоступные сокровища"
+      },
+      {
+        "id": "7C63164D29829D5A",
+        "title": "Опытный значит"
+      }
+    ]
+  },
+  {
+    "id": "0C9660EA5A7EB9D4",
+    "title": "Книжный Бастион",
+    "group": "Высшее Исскуство",
+    "icon": "https://www.minecraft-guides.com/wp-content/uploads/mcg-icons/other%20mods/apothic_enchanting__endshelf.png",
+    "quests": [
+      {
+        "id": "4E449FF112FA10D2",
+        "title": "Библиотека тайн"
+      },
+      {
+        "id": "0A5C225B97A86E05",
+        "title": "Аркана"
+      },
+      {
+        "id": "5B585181B88ACBA8",
+        "title": "Кванта"
+      },
+      {
+        "id": "57B0943256E4555D",
+        "title": "Этерна"
+      },
+      {
+        "id": "3DAA192C5ABA705B",
+        "title": "Выпрямление"
+      },
+      {
+        "id": "78A552AA486DD00C",
+        "title": "Улучшенные наковальни"
+      },
+      {
+        "id": "7A18D166568AD56B",
+        "title": "Новые зачарования"
+      },
+      {
+        "id": "2132BEB7193DB1F4",
+        "title": "Том(ы)"
+      },
+      {
+        "id": "6661B954DED968F7",
+        "title": "Довольно липкие вещи"
+      },
+      {
+        "id": "6FAF3F802A13AF7A",
+        "title": "Измененный стол зачарований"
+      },
+      {
+        "id": "548B98E419E0977D",
+        "title": "Каменные книжные полки"
+      },
+      {
+        "id": "47BF3B694BF34235",
+        "title": "Пчелиные книжные полки"
+      },
+      {
+        "id": "15371B51E6DDDF52",
+        "title": "Арбузная книжная полка"
+      },
+      {
+        "id": "4CCB4EF62DA402EC",
+        "title": "Адские книжные полки"
+      },
+      {
+        "id": "5A3AF603DF92F6E9",
+        "title": "Морские книжные полки"
+      },
+      {
+        "id": "0D86EE80172EEB46",
+        "title": "Наполнение"
+      },
+      {
+        "id": "01600FB7CED53128",
+        "title": "Наполненная адская полка"
+      },
+      {
+        "id": "4840B02426EF15A2",
+        "title": "Наполненная морская полка"
+      },
+      {
+        "id": "0AFEFF4F15C13230",
+        "title": "Морская полка выпрямления"
+      },
+      {
+        "id": "5991104F04ECA29B",
+        "title": "Фильтр"
+      },
+      {
+        "id": "7007A809F3AD33CC",
+        "title": "Адская полка выпрямления"
+      },
+      {
+        "id": "5EF169D457B5543E",
+        "title": "Книжная полка видения"
+      },
+      {
+        "id": "427CF1B2D9144B4E",
+        "title": "Полка мастерского видения"
+      },
+      {
+        "id": "725EBCCF7B316D66",
+        "title": "Кристаллическая морская полка"
+      },
+      {
+        "id": "1B0D734812477CF8",
+        "title": "Выкованная сердцем морская полка"
+      },
+      {
+        "id": "2C0A3A4FEA626FB1",
+        "title": "Светящаяся адская полка"
+      },
+      {
+        "id": "4D968830DD7BF3F8",
+        "title": "Пылающая адская полка"
+      },
+      {
+        "id": "659ED395D6D2A7A2",
+        "title": "Неактивная глубинная полка"
+      },
+      {
+        "id": "06A9AC6C2F207DAA",
+        "title": "Глубинная полка"
+      },
+      {
+        "id": "7AF4193ED17B11A3",
+        "title": "Глубинная полка сокровищ"
+      },
+      {
+        "id": "49F9D9FCBB0AFC22",
+        "title": "Мини-библиотека"
+      },
+      {
+        "id": "49BC6243BB3B6300",
+        "title": "Тёмные глубины"
+      },
+      {
+        "id": "3FB1C15B672816A0",
+        "title": "Блоки опыта"
+      },
+      {
+        "id": "3FAA541216C37EFE",
+        "title": "Осколки прошлого"
+      },
+      {
+        "id": "2D5AC40BFED9308D",
+        "title": "Отдающая эхо глубинная полка"
+      },
+      {
+        "id": "51564115EA6DF4B3",
+        "title": "Тронутая душой глубинная полка"
+      },
+      {
+        "id": "16710291857407F5",
+        "title": "Усы Хранителя"
+      },
+      {
+        "id": "553D39EC7FE4B4FA",
+        "title": "Тронутая душой скалк-полка"
+      },
+      {
+        "id": "688DB5CF99294618",
+        "title": "Отдающая эхо скалк-полка"
+      },
+      {
+        "id": "5B92128ACD410576",
+        "title": "Магическое дыхание дракона"
+      },
+      {
+        "id": "2F18D5430C1373E7",
+        "title": "Книжная полка края"
+      },
+      {
+        "id": "21BC4A1D0325B040",
+        "title": "Перламутровая полка края"
+      },
+      {
+        "id": "7D07E33B1A4ECF34",
+        "title": "Драконья полка края"
+      },
+      {
+        "id": "6B5118A6C445F114",
+        "title": "Библиотека Александрии"
+      }
+    ]
+  },
+  {
+    "id": "1E9F5110A8CAF741",
+    "title": "Охота за голограммами",
+    "group": "Коллекционер",
+    "icon": "https://cdn.modrinth.com/data/GGGjHC5t/380b0c756f02c949689cf80fd1376b8aca2fca67.png",
+    "quests": [
+      {
+        "id": "41FDF5FEBF0C1AD5",
+        "title": "Коллекционер"
+      },
+      {
+        "id": "5D0CB50C2C5FE8BE",
+        "title": "Пак карт верхнего мира"
+      },
+      {
+        "id": "0486EE86A4A37E1F",
+        "title": "Пак карт нижнего мира"
+      },
+      {
+        "id": "48B145C4745267BF",
+        "title": "Пак карт эндер мира"
+      },
+      {
+        "id": "472242CC21D9AD6F",
+        "title": "(без названия)"
+      },
+      {
+        "id": "27EED483616ABE13",
+        "title": "(без названия)"
+      },
+      {
+        "id": "293ECFE90C0CD677",
+        "title": "(без названия)"
+      },
+      {
+        "id": "4A42D822B55BF52B",
+        "title": "(без названия)"
+      },
+      {
+        "id": "3C9DFD34B7F2136A",
+        "title": "(без названия)"
+      },
+      {
+        "id": "594740249E526611",
+        "title": "(без названия)"
+      },
+      {
+        "id": "2F0B31821839AEBA",
+        "title": "(без названия)"
+      },
+      {
+        "id": "14734C8E68E4EBC9",
+        "title": "(без названия)"
+      },
+      {
+        "id": "43285EA5801AD12A",
+        "title": "(без названия)"
+      },
+      {
+        "id": "124FABA6E320C573",
+        "title": "(без названия)"
+      },
+      {
+        "id": "4D5F25392DE8F628",
+        "title": "(без названия)"
+      },
+      {
+        "id": "491DD58D52EA9155",
+        "title": "(без названия)"
+      },
+      {
+        "id": "0C46DA292161F174",
+        "title": "(без названия)"
+      },
+      {
+        "id": "17DF3567ED6A2355",
+        "title": "(без названия)"
+      },
+      {
+        "id": "63355DD16037FBC8",
+        "title": "(без названия)"
+      },
+      {
+        "id": "678985991BBBBB04",
+        "title": "(без названия)"
+      },
+      {
+        "id": "7ABB628A643D29A6",
+        "title": "(без названия)"
+      },
+      {
+        "id": "0362BBB688F483F1",
+        "title": "(без названия)"
+      },
+      {
+        "id": "23F6C4CC3361DE5F",
+        "title": "(без названия)"
+      },
+      {
+        "id": "46463F4C314AEC9D",
+        "title": "(без названия)"
+      },
+      {
+        "id": "149F1F6FBEBD1085",
+        "title": "(без названия)"
+      },
+      {
+        "id": "5EC3C53253A3C849",
+        "title": "(без названия)"
+      },
+      {
+        "id": "218A5592BD2D038A",
+        "title": "(без названия)"
+      },
+      {
+        "id": "1AD426196448A37F",
+        "title": "(без названия)"
+      },
+      {
+        "id": "4604AA459B7E57A7",
+        "title": "(без названия)"
+      },
+      {
+        "id": "041D7AF9B49BD779",
+        "title": "(без названия)"
+      },
+      {
+        "id": "46EB0A46AD079BAD",
+        "title": "(без названия)"
+      },
+      {
+        "id": "749C3A3244096C0E",
+        "title": "(без названия)"
+      },
+      {
+        "id": "1602E4B7C4408E00",
+        "title": "(без названия)"
+      },
+      {
+        "id": "061B547135CB43FD",
+        "title": "(без названия)"
+      },
+      {
+        "id": "64443777A4801681",
+        "title": "(без названия)"
+      },
+      {
+        "id": "1C12B0754D4DF6A1",
+        "title": "(без названия)"
+      },
+      {
+        "id": "74217EABEE747A97",
+        "title": "(без названия)"
+      },
+      {
+        "id": "13326B18A918593B",
+        "title": "(без названия)"
+      },
+      {
+        "id": "5DA0F16469ABB7F4",
+        "title": "(без названия)"
+      },
+      {
+        "id": "584AD7E82823D5E1",
+        "title": "(без названия)"
+      },
+      {
+        "id": "20191918A03AE9FC",
+        "title": "(без названия)"
+      },
+      {
+        "id": "68EDFB0CEA7C9E6B",
+        "title": "(без названия)"
+      },
+      {
+        "id": "0C53971E0110C954",
+        "title": "(без названия)"
+      },
+      {
+        "id": "13F93F00A11437A4",
+        "title": "(без названия)"
+      },
+      {
+        "id": "739F34EC65556F96",
+        "title": "(без названия)"
+      },
+      {
+        "id": "5FA8BBFD2AB975AF",
+        "title": "(без названия)"
+      },
+      {
+        "id": "1536368CF32F1016",
+        "title": "(без названия)"
+      },
+      {
+        "id": "6A89D3A9763C2118",
+        "title": "(без названия)"
+      },
+      {
+        "id": "289AA207E44F134A",
+        "title": "(без названия)"
+      },
+      {
+        "id": "57782EF396521F8A",
+        "title": "(без названия)"
+      },
+      {
+        "id": "5901098EC02A4AC1",
+        "title": "(без названия)"
+      },
+      {
+        "id": "255E3BCC86C412A0",
+        "title": "(без названия)"
+      },
+      {
+        "id": "79951F5D6E83BBBA",
+        "title": "(без названия)"
+      },
+      {
+        "id": "2E410B8FC64EC0CB",
+        "title": "(без названия)"
+      },
+      {
+        "id": "228A29648C92171C",
+        "title": "(без названия)"
+      },
+      {
+        "id": "6034427E2948D4DC",
+        "title": "(без названия)"
+      },
+      {
+        "id": "0090312E2C4E4EBA",
+        "title": "(без названия)"
+      },
+      {
+        "id": "066CC62D6704B828",
+        "title": "(без названия)"
+      },
+      {
+        "id": "2E40252538B7E876",
+        "title": "(без названия)"
+      },
+      {
+        "id": "64736B3A6EFE60CB",
+        "title": "(без названия)"
+      },
+      {
+        "id": "08CD89C2E9023474",
+        "title": "(без названия)"
+      },
+      {
+        "id": "12774727CA8E3E1E",
+        "title": "(без названия)"
+      },
+      {
+        "id": "66E7C0A0A4D24CD3",
+        "title": "(без названия)"
+      },
+      {
+        "id": "2B22A7BD5E3C7C7C",
+        "title": "(без названия)"
+      },
+      {
+        "id": "3EB22C1F0B807BC7",
+        "title": "(без названия)"
+      },
+      {
+        "id": "09D92C618BC81AF2",
+        "title": "(без названия)"
+      },
+      {
+        "id": "0979623CC10E8E82",
+        "title": "(без названия)"
+      },
+      {
+        "id": "3E9553D2551FBBE3",
+        "title": "(без названия)"
+      },
+      {
+        "id": "78EC1B24F7563CC3",
+        "title": "(без названия)"
+      },
+      {
+        "id": "0037510CAF6CB131",
+        "title": "(без названия)"
+      },
+      {
+        "id": "01BC128E871DF455",
+        "title": "(без названия)"
+      },
+      {
+        "id": "7F7940702141C556",
+        "title": "(без названия)"
+      },
+      {
+        "id": "5E1BC664131CEF97",
+        "title": "(без названия)"
+      },
+      {
+        "id": "7D3301CF3DCAD8FE",
+        "title": "(без названия)"
+      },
+      {
+        "id": "13B46C9250DD8861",
+        "title": "(без названия)"
+      },
+      {
+        "id": "28A614D9DC7C3A72",
+        "title": "(без названия)"
+      },
+      {
+        "id": "4F00645366E716E7",
+        "title": "(без названия)"
+      },
+      {
+        "id": "10C2BCF8136824C8",
+        "title": "(без названия)"
+      },
+      {
+        "id": "20D1896823634B15",
+        "title": "(без названия)"
+      },
+      {
+        "id": "091CDE4D0B4ECE15",
+        "title": "(без названия)"
+      },
+      {
+        "id": "44692393EEB961E0",
+        "title": "(без названия)"
+      },
+      {
+        "id": "4A547F31BEC1FD33",
+        "title": "(без названия)"
+      },
+      {
+        "id": "091548AF0C0C657C",
+        "title": "(без названия)"
+      },
+      {
+        "id": "7F4F783AC6168F55",
+        "title": "(без названия)"
+      },
+      {
+        "id": "4539316BF818E644",
+        "title": "(без названия)"
+      },
+      {
+        "id": "7A861DFFCFA3FD06",
+        "title": "(без названия)"
+      },
+      {
+        "id": "0D2E1822A90379DD",
+        "title": "(без названия)"
+      },
+      {
+        "id": "1582D19F8DD76A73",
+        "title": "(без названия)"
+      },
+      {
+        "id": "4437ECB7F38639A4",
+        "title": "(без названия)"
+      },
+      {
+        "id": "3471D5A52221FEC8",
+        "title": "(без названия)"
+      },
+      {
+        "id": "1625F87D981BA9E9",
+        "title": "(без названия)"
+      },
+      {
+        "id": "4DFB8F856DBFC7AC",
+        "title": "(без названия)"
+      },
+      {
+        "id": "08463E053D417A02",
+        "title": "(без названия)"
+      },
+      {
+        "id": "7495792364278CC1",
+        "title": "(без названия)"
+      },
+      {
+        "id": "7861A705475BE429",
+        "title": "Мастер-Коллекционер"
+      }
+    ]
+  },
+  
+  {
+    "id": "7131614F5A7E6770",
+    "title": "(?) Ознакомление (?)",
+    "group": "Прочее",
+    "icon": "❓",
+    "quests": [
+      {
+        "id": "5C67A7C4C2CACFFB",
+        "title": "Рад вас здесь видеть"
+      }
+    ]
+  }
+];
+
+function isImageUrl(v){
+  return typeof v === "string" && /^https?:\/\//i.test(v.trim());
+}
+function buildIconNode(value, className){
+  const span = document.createElement("span");
+  if (className) span.className = className;
+  if (isImageUrl(value)){
+    const img = document.createElement("img");
+    img.alt = "";
+    img.onerror = () => { img.remove(); };
+    img.src = value.trim();
+    span.appendChild(img);
+  } else if (value) {
+    span.textContent = value;
+  }
+  return span;
+}
+const TYPES = [
+  { id: "quest_bug", icon: "https://modded.wiki/images/5/5e/Iron%27s_Spells_%27n_Spellbooks_Scroll.png", label: "Ошибка в квесте", needsQuest: true },
+  { id: "bug", icon: "https://i.imgur.com/0w24AmW.png", label: "Баг / ошибка", needsQuest: false },
+  { id: "suggestion", icon: "https://static.wikia.nocookie.net/minecraft_gamepedia/images/8/88/Hanging_Lantern_JE1_BE1.png/revision/latest?cb=20200207163022", label: "Пожелание", needsQuest: false },
+  { id: "balance", icon: "https://cdn-icons-png.flaticon.com/512/6514/6514897.png", label: "Баланс / сложность", needsQuest: false },
+  { id: "other", icon: "https://cdn.modrinth.com/data/zLpmu2zT/8cc7e6f98e2716210e7d6290af68347f620fa0f6.png", label: "Другое", needsQuest: false }
+];
+document.getElementById("packNameDisplay").textContent = PACK_NAME;
+document.getElementById("homeBtn").href = SITE_URL;
+document.getElementById("discordBtn").href = DISCORD_URL;
+
+(function initCrystals(){
+  const field = document.getElementById("crystalField");
+  const items = [];
+  CRYSTALS.forEach((c, i) => {
+    const el = document.createElement("div");
+    el.className = "crystal";
+    el.style.top = c.top;
+    el.style.left = c.left;
+    el.style.width = c.size + "px";
+    el.style.height = c.size + "px";
+
+    const drift = document.createElement("div");
+    drift.className = "crystal-drift";
+    drift.style.animationDuration = c.duration;
+    drift.style.animationDelay = c.delay;
+
+    if (c.src){
+      const img = new Image();
+      img.alt = "";
+      img.onload = () => { drift.appendChild(img); };
+      img.onerror = () => { drift.classList.add("fallback"); };
+      img.src = c.src;
+    } else {
+      drift.classList.add("fallback");
+    }
+
+    el.appendChild(drift);
+    field.appendChild(el);
+    items.push({ el });
+  });
+
+  const REPEL_RADIUS = 140;
+  const REPEL_STRENGTH = 46;
+
+  document.addEventListener("mousemove", (e) => {
+    items.forEach(item => {
+      const rect = item.el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = cx - e.clientX;
+      const dy = cy - e.clientY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < REPEL_RADIUS){
+        const force = (1 - dist / REPEL_RADIUS) * REPEL_STRENGTH;
+        const angle = Math.atan2(dy, dx);
+        const pushX = Math.cos(angle) * force;
+        const pushY = Math.sin(angle) * force;
+        item.el.style.transform = `translate(${pushX}px, ${pushY}px)`;
+      } else {
+        item.el.style.transform = "translate(0, 0)";
+      }
+    });
+  });
+})();
+
+let selectedType = null;
+
+const typeGrid = document.getElementById("typeGrid");
+TYPES.forEach(t => {
+  const card = document.createElement("label");
+  card.className = "type-card";
+  const input = document.createElement("input");
+  input.type = "radio";
+  input.name = "type";
+  input.value = t.id;
+  card.appendChild(input);
+  card.appendChild(buildIconNode(t.icon, "icon"));
+  const labelSpan = document.createElement("span");
+  labelSpan.className = "label";
+  labelSpan.textContent = t.label;
+  card.appendChild(labelSpan);
+  card.addEventListener("click", () => selectType(t));
+  typeGrid.appendChild(card);
+});
+
+function selectType(t){
+  selectedType = t;
+  document.querySelectorAll(".type-card").forEach(c => c.classList.remove("active"));
+  event_target_card(t).classList.add("active");
+  clearError("type");
+
+  const picker = document.getElementById("questPicker");
+  if (t.needsQuest){
+    picker.classList.add("open");
+  } else {
+    picker.classList.remove("open");
+    clearError("quest");
+  }
+}
+function event_target_card(t){
+  return Array.from(document.querySelectorAll(".type-card")).find(c => c.querySelector("input").value === t.id);
+}
+
+let chapterValue = "";
+let questValue = "";
+
+const chapterTrigger = document.getElementById("chapterTrigger");
+const chapterTriggerIcon = document.getElementById("chapterTriggerIcon");
+const chapterTriggerText = document.getElementById("chapterTriggerText");
+const chapterPanel = document.getElementById("chapterPanel");
+const chapterCSel = document.getElementById("chapterCSel");
+
+const questTrigger = document.getElementById("questTrigger");
+const questTriggerIcon = document.getElementById("questTriggerIcon");
+const questTriggerText = document.getElementById("questTriggerText");
+const questPanel = document.getElementById("questPanel");
+const questCSel = document.getElementById("questCSel");
+const questCount = document.getElementById("questCount");
+
+function closeAllDropdowns(){
+  chapterCSel.classList.remove("open");
+  questCSel.classList.remove("open");
+}
+document.addEventListener("click", (e) => {
+  if (!chapterCSel.contains(e.target)) chapterCSel.classList.remove("open");
+  if (!questCSel.contains(e.target)) questCSel.classList.remove("open");
+});
+chapterTrigger.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const willOpen = !chapterCSel.classList.contains("open");
+  closeAllDropdowns();
+  if (willOpen) chapterCSel.classList.add("open");
+});
+questTrigger.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (questTrigger.disabled) return;
+  const willOpen = !questCSel.classList.contains("open");
+  closeAllDropdowns();
+  if (willOpen) questCSel.classList.add("open");
+});
+
+function renderChapterPanel(){
+  chapterPanel.innerHTML = "";
+  const visible = QUEST_CHAPTERS;
+  if (visible.length === 0){
+    const empty = document.createElement("div");
+    empty.className = "csel-empty";
+    empty.textContent = "Список глав сейчас пуст.";
+    chapterPanel.appendChild(empty);
+    return;
+  }
+  let lastGroup = null;
+  visible.forEach(ch => {
+    const groupName = ch.group || "Прочее";
+    if (groupName !== lastGroup){
+      const label = document.createElement("div");
+      label.className = "csel-group-label";
+      label.textContent = groupName;
+      chapterPanel.appendChild(label);
+      lastGroup = groupName;
+    }
+    const item = document.createElement("div");
+    item.className = "csel-item" + (ch.id === chapterValue ? " selected" : "");
+    item.appendChild(buildIconNode(ch.icon, "csel-icon"));
+    const text = document.createElement("span");
+    text.textContent = ch.title;
+    item.appendChild(text);
+    item.addEventListener("click", () => selectChapter(ch));
+    chapterPanel.appendChild(item);
+  });
+}
+
+function selectChapter(ch){
+  chapterValue = ch.id;
+  chapterTriggerIcon.innerHTML = "";
+  chapterTriggerIcon.appendChild(buildIconNode(ch.icon, "csel-icon"));
+  chapterTriggerText.textContent = ch.title;
+  chapterCSel.classList.remove("open");
+  clearError("quest");
+
+  questValue = "";
+  questTrigger.disabled = false;
+  questCSel.classList.remove("disabled");
+  questTriggerIcon.innerHTML = "";
+  questTriggerText.textContent = "— выбери квест —";
+  questCount.textContent = `${ch.quests.length} квест(ов) в главе`;
+  renderQuestPanel(ch);
+}
+
+function renderQuestPanel(chapter){
+  questPanel.innerHTML = "";
+  if (!chapter || chapter.quests.length === 0){
+    const empty = document.createElement("div");
+    empty.className = "csel-empty";
+    empty.textContent = "В этой главе нет доступных квестов.";
+    questPanel.appendChild(empty);
+    return;
+  }
+  chapter.quests.forEach(q => {
+    const item = document.createElement("div");
+    item.className = "csel-item" + (q.id === questValue ? " selected" : "");
+    item.appendChild(buildIconNode(q.icon, "csel-icon"));
+    const text = document.createElement("span");
+    text.textContent = q.title;
+    item.appendChild(text);
+    item.addEventListener("click", () => selectQuest(q));
+    questPanel.appendChild(item);
+  });
+}
+
+function selectQuest(q){
+  questValue = q.id;
+  questTriggerIcon.innerHTML = "";
+  questTriggerIcon.appendChild(buildIconNode(q.icon, "csel-icon"));
+  questTriggerText.textContent = q.title;
+  questCSel.classList.remove("open");
+  clearError("quest");
+}
+
+const messageEl = document.getElementById("message");
+const charCount = document.getElementById("charCount");
+messageEl.addEventListener("input", () => {
+  charCount.textContent = messageEl.value.length;
+  clearError("message");
+});
+
+document.getElementById("mcNick").addEventListener("input", () => clearError("mcNick"));
+document.getElementById("dcNick").addEventListener("input", () => clearError("dcNick"));
+
+function showError(key){
+  const el = document.getElementById("err-" + key);
+  if (el) el.classList.add("show");
+  const field = document.getElementById(fieldIdFor(key));
+  if (field) field.classList.add("invalid");
+}
+function clearError(key){
+  const el = document.getElementById("err-" + key);
+  if (el) el.classList.remove("show");
+  const field = document.getElementById(fieldIdFor(key));
+  if (field) field.classList.remove("invalid");
+}
+function fieldIdFor(key){
+  return { mcNick: "mcNick", dcNick: "dcNick", message: "message" }[key] || null;
+}
+
+document.getElementById("sendAnotherBtn").addEventListener("click", () => {
+  document.getElementById("successScreen").classList.remove("show");
+  document.getElementById("formBody").style.display = "block";
+  document.getElementById("feedbackForm").reset();
+  selectedType = null;
+  document.querySelectorAll(".type-card").forEach(c => c.classList.remove("active"));
+  document.getElementById("questPicker").classList.remove("open");
+
+  chapterValue = "";
+  questValue = "";
+  chapterTriggerIcon.innerHTML = "";
+  chapterTriggerText.textContent = "— выбери главу —";
+  questTrigger.disabled = true;
+  questCSel.classList.add("disabled");
+  questTriggerIcon.innerHTML = "";
+  questTriggerText.textContent = "— сначала выбери главу —";
+  questPanel.innerHTML = "";
+  questCount.textContent = "";
+
+  charCount.textContent = "0";
+});
+
+document.getElementById("feedbackForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  let valid = true;
+  if (!selectedType){ showError("type"); valid = false; } else { clearError("type"); }
+
+  const mcNick = document.getElementById("mcNick").value.trim();
+  const dcNick = document.getElementById("dcNick").value.trim();
+  const message = messageEl.value.trim();
+
+  if (!mcNick){ showError("mcNick"); valid = false; }
+  if (!dcNick){ showError("dcNick"); valid = false; }
+  if (message.length < 3){ showError("message"); valid = false; }
+
+  let chapterTitle = "", questTitle = "";
+  if (selectedType && selectedType.needsQuest){
+    const chapter = QUEST_CHAPTERS.find(c => c.id === chapterValue);
+    const quest = chapter ? chapter.quests.find(q => q.id === questValue) : null;
+    if (!chapter || !quest){ showError("quest"); valid = false; }
+    else { chapterTitle = chapter.title; questTitle = quest.title; }
+  }
+
+  if (!valid) return;
+
+  const submitBtn = document.getElementById("submitBtn");
+  const submitLabel = document.getElementById("submitBtnLabel");
+  submitBtn.disabled = true;
+  submitBtn.classList.add("sealing");
+  submitLabel.textContent = "Запечатывание...";
+  document.getElementById("err-network").classList.remove("show");
+
+  const typeLabel = TYPES.find(t => t.id === selectedType.id).label;
+
+  let text =
+`🔮 Новая весть — ${PACK_NAME}
+Тип: ${typeLabel}
+Игрок (MC): ${mcNick}
+Discord: ${dcNick}`;
+
+  if (selectedType.needsQuest){
+    text += `\nГлава: ${chapterTitle}\nКвест: ${questTitle}`;
+  }
+
+  text += `\n\nСообщение:\n${message}`;
+
+  const record = {
+    ts: new Date().toISOString(),
+    type: typeLabel,
+    mcNick, dcNick,
+    chapter: chapterTitle || null,
+    quest: questTitle || null,
+    message
+  };
+
+  let telegramOk = false;
+  try{
+    const resp = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text })
+    });
+    const data = await resp.json();
+    telegramOk = !!data.ok;
+    if (!telegramOk) console.error("Telegram error:", data);
+  } catch(err){
+    console.error("Telegram request failed:", err);
+  }
+
+  try{
+    const key = `feedback:${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+    await window.storage.set(key, JSON.stringify(record), true);
+  } catch(err){
+    console.error("Storage backup failed:", err);
+  }
+
+  submitBtn.classList.remove("sealing");
+  submitBtn.disabled = false;
+  submitLabel.textContent = "Запечатать и отправить";
+
+  if (!telegramOk){
+    const netErr = document.getElementById("err-network");
+    netErr.textContent = "Не удалось мгновенно отправить в Telegram, но запись сохранена - просто продолжай.";
+    netErr.classList.add("show");
+  }
+
+  document.getElementById("formBody").style.display = "none";
+  document.getElementById("successScreen").classList.add("show");
+});
+
+renderChapterPanel();
+</script>
+</body>
+</html>
